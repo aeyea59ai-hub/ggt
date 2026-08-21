@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import math
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -10,7 +13,7 @@ from btcscalp.data import fingerprint, load_csv, resample_ohlcv, save_csv, synth
 from btcscalp.engine import ExecConfig
 from btcscalp.features import build_features
 from btcscalp.metrics import portfolio_curve, summarize
-from btcscalp.report import build_report
+from btcscalp.report import _json_safe, build_report
 from btcscalp.runner import higher_timeframe, load_dataset, normalise_timeframe, run_all
 from btcscalp.spec import StrategySpec
 
@@ -144,3 +147,32 @@ def test_end_to_end_run_and_report(tmp_path):
     assert "--csv" in text  # and the command to redo it on real data
     english = (tmp_path / "report_en.md").read_text(encoding="utf-8")
     assert "SIMULATED DATA" in english
+
+    # summary.json must be parseable by a strict parser: a strategy that never lost has an
+    # infinite profit factor, and bare Infinity is not legal JSON.
+    summary = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    assert summary["headline"]["strategies"] == len(specs)
+    for row in summary["strategies"]:
+        assert row["profit_factor"] is None or math.isfinite(row["profit_factor"])
+
+
+def test_summary_json_has_no_infinity(tmp_path):
+    # profit_factor is inf for a strategy that never lost; json.dumps would write a bare
+    # Infinity literal, which strict parsers reject.
+    payload = {
+        "a": float("inf"),
+        "b": float("-inf"),
+        "c": float("nan"),
+        "d": [1.0, float("inf")],
+        "e": {"f": float("nan"), "g": 2},
+        "h": "text",
+        "i": None,
+    }
+    safe = _json_safe(payload)
+    raw = json.dumps(safe, allow_nan=False)
+    assert "Infinity" not in raw and "NaN" not in raw
+    back = json.loads(raw)
+    assert back["a"] is None and back["b"] is None and back["c"] is None
+    assert back["d"] == [1.0, None]
+    assert back["e"] == {"f": None, "g": 2}
+    assert back["h"] == "text" and back["i"] is None

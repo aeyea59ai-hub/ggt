@@ -1,6 +1,6 @@
 {
   "label": "august-2026",
-  "generated_utc": "2026-08-21T10:07:20Z",
+  "generated_utc": "2026-08-21T10:17:26Z",
   "window": {
     "start": "2026-08-01",
     "end": "2026-08-22"
@@ -103,7 +103,7 @@
       "win_rate": 100.0,
       "net_pnl": 27.73,
       "return_pct": 2.77,
-      "profit_factor": Infinity,
+      "profit_factor": null,
       "expectancy_r": 0.551,
       "avg_r": 0.551,
       "avg_win": 13.86,

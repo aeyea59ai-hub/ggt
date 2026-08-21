@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,6 +37,21 @@ def _fmt(value, digits: int = 2) -> str:
             return "∞"
         return f"{value:,.{digits}f}"
     return str(value)
+
+
+def _json_safe(value):
+    """Replace non-finite floats with None so the JSON stays standards compliant.
+
+    ``profit_factor`` is ``inf`` for a strategy that never lost, which ``json`` would
+    happily write as a bare ``Infinity`` literal that strict parsers reject.
+    """
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    return value
 
 
 def _table(headers: list[str], rows: list[list[str]]) -> str:
@@ -119,7 +135,9 @@ def build_report(
         },
         "strategies": stats,
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), "utf-8")
+    (out / "summary.json").write_text(
+        json.dumps(_json_safe(summary), indent=2, ensure_ascii=False, allow_nan=False), "utf-8"
+    )
 
     daily = _daily_pnl(trades)
     english = _render(summary, stats, by_id, trades, daily, dataset, config, lang="en")
