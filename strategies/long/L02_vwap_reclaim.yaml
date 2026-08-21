@@ -1,0 +1,69 @@
+id: L02
+side: long
+timeframe: 5min
+name_en: VWAP reclaim in an uptrend (long)
+name_ar: استعادة الفيواب في اتجاه صاعد (لونج)
+family: vwap
+
+basis: >-
+  Institutional VWAP-reversion trading: intraday price that reclaims the session
+  VWAP from below, while the trend is up, tends to continue toward the highs
+  because VWAP is the benchmark large desks defend. Crypto adaptation: there is
+  no exchange session, so VWAP is anchored to 00:00 UTC (the universal crypto
+  daily boundary) and the setup is restricted to the London/New York hours where
+  the volume that makes VWAP meaningful actually exists.
+basis_ar: >-
+  تداول العودة إلى الفيواب: عندما يستعيد السعر متوسط الفيواب من الأسفل في اتجاه
+  صاعد يميل للاستمرار لأن المؤسسات تدافع عن هذا المستوى. التعديل للكريبتو: لا توجد
+  جلسة رسمية فنثبّت الفيواب على 00:00 بتوقيت UTC (المعيار العالمي للشمعة اليومية
+  في الكريبتو)، ونحصر الصفقة في ساعات لندن ونيويورك حيث توجد السيولة التي تجعل
+  الفيواب ذا معنى أصلاً.
+
+session:
+  hours_utc: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  days: [0, 1, 2, 3, 4]
+
+entry:
+  all:
+    - {left: close, op: cross_up, right: vwap, note: reclaim of the daily VWAP}
+    - {left: ema50, op: gt, right: ema200, note: intraday trend is up}
+    - {left: close, op: gt, right: ema50_htf, note: 1h structure is up}
+    - {left: vol_ratio, op: gte, right: 1.2, note: the reclaim needs participation}
+    - {left: rsi14, op: gt, right: 50}
+  none:
+    - {left: atr_pct, op: gt, right: 1.2, note: skip news-driven volatility spikes}
+
+exit:
+  any:
+    - {left: close, op: cross_down, right: vwap, note: reclaim failed}
+
+risk:
+  stop_type: atr
+  stop_atr_mult: 1.2
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.5
+  trail_activate_r: 1.0
+  time_stop_bars: 36
+  max_leverage: 15
+  risk_pct: 2.0
+
+playbook_en:
+  - "Only between 07:00 and 20:00 UTC, Monday-Friday. Outside those hours VWAP is a line drawn on nothing."
+  - "Context: EMA50 above EMA200 on the 5m and price above the 1h EMA50."
+  - "Trigger: a 5m candle closes above the daily VWAP after having been below it, on volume at least 1.2x the 20-bar average, RSI above 50."
+  - "Entry: market buy at the open of the next 5m candle. Skip the signal if ATR is above 1.2% of price (that is a news candle, not a trend)."
+  - "Stop: 1.2 x ATR(14) below entry. Targets: 50% at 1R, 50% at 2R, breakeven after 1R, then trail 2.5 x ATR."
+  - "Hard exits: a 5m close back below VWAP, or 36 candles (3 hours) in the trade."
+  - "Risk 2% of the account, leverage cap 15x."
+
+playbook_ar:
+  - "فقط بين 07:00 و20:00 بتوقيت UTC من الاثنين إلى الجمعة. خارج هذه الساعات يكون الفيواب خطاً بلا سيولة."
+  - "السياق: متوسط 50 فوق متوسط 200 على فريم 5 دقائق، والسعر فوق متوسط 50 على الساعة."
+  - "الإشارة: إغلاق شمعة 5 دقائق فوق الفيواب اليومي بعد أن كانت تحته، بفوليوم لا يقل عن 1.2 ضعف متوسط 20 شمعة، ومؤشر RSI فوق 50."
+  - "الدخول: شراء سوق عند فتح شمعة الـ5 دقائق التالية. تجاهل الإشارة إذا كان ATR أعلى من 1.2% من السعر (هذه شمعة خبر وليست اتجاهاً)."
+  - "الوقف: 1.2×ATR تحت سعر الدخول. الأهداف: 50% عند 1R و50% عند 2R، ثم نقل الوقف للتعادل وتتبع 2.5×ATR."
+  - "خروج إجباري: إغلاق 5 دقائق تحت الفيواب، أو مرور 36 شمعة (3 ساعات) على الصفقة."
+  - "مخاطرة 2% من الحساب، وسقف الرافعة 15x."

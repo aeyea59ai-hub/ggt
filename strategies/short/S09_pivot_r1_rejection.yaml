@@ -1,0 +1,65 @@
+id: S09
+side: short
+timeframe: 15min
+name_en: Pivot R1 rejection under the higher-timeframe trend (short)
+name_ar: رفض من مقاومة البيفوت R1 تحت اتجاه الفريم الأكبر (شورت)
+family: pivot-levels
+
+basis: >-
+  Floor-trader pivots: R1 = 2P - L is the first significant resistance of the day
+  and is faded when the higher-timeframe trend is down. Crypto adaptation: the
+  pivots are computed from the previous 00:00-24:00 UTC day, and the candle must
+  actually trade at R1 and close back below it, because in a 24/7 market a level
+  is pierced far more often than it is touched exactly.
+basis_ar: >-
+  نقاط البيفوت الكلاسيكية: R1 = 2P - أدنى وهي أول مقاومة مهمة في اليوم، ويُباع
+  عندها عندما يكون اتجاه الفريم الأكبر هابطاً. التعديل للكريبتو: تُحسب البيفوت من
+  يوم UTC السابق كاملاً، ويشترط أن يلمس السعر R1 فعلياً ويغلق تحته، لأن السوق
+  المفتوح 24/7 يخترق المستويات أكثر مما يلمسها بدقة.
+
+session:
+  hours_utc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+entry:
+  all:
+    - {left: pivot_r1, op: touch}
+    - {left: close, op: lt, right: pivot_r1}
+    - {left: close, op: lt, right: ema50_htf, note: 1h trend still down}
+    - {left: rsi14, op: between, right: [40, 70]}
+    - {left: upper_wick_ratio, op: gte, right: 0.25}
+  none:
+    - {left: close, op: gt, right: pivot_r2, note: R1 already failed as resistance}
+
+exit:
+  any:
+    - {left: close, op: cross_down, right: pivot_p}
+
+risk:
+  stop_type: swing
+  stop_lookback: 4
+  stop_buffer_atr: 0.3
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  time_stop_bars: 20
+  max_leverage: 10
+  risk_pct: 2.0
+
+playbook_en:
+  - "At 00:00 UTC compute P = (H+L+C)/3 of yesterday, R1 = 2P - L, R2 = P + (H-L). Draw R1 and P."
+  - "Context: price must be below the 1h EMA50."
+  - "Trigger: a 15m candle whose range touches R1 but closes below it, upper wick >= 25% of the range, RSI between 40 and 70."
+  - "Entry: market sell at the open of the next 15m candle."
+  - "Stop: above the high of the last 4 candles plus 0.3 x ATR."
+  - "Targets: 50% at 1R, 50% at 2R; the natural target is P, and the trade auto-closes on a close below P."
+  - "Skip if price is already above R2. Time stop 20 candles. Risk 2%, leverage cap 10x."
+
+playbook_ar:
+  - "عند 00:00 UTC احسب P = (أعلى+أدنى+إغلاق)/3 للأمس، وR1 = 2P - أدنى، وR2 = P + (أعلى-أدنى). ارسم R1 وP."
+  - "السياق: يجب أن يكون السعر تحت متوسط 50 على الساعة."
+  - "الإشارة: شمعة 15 دقيقة يلامس مداها R1 وتغلق تحته، بذيل علوي لا يقل عن 25% من المدى، وRSI بين 40 و70."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية."
+  - "الوقف: فوق أعلى قمة لآخر 4 شمعات زائد 0.3×ATR."
+  - "الأهداف: 50% عند 1R و50% عند 2R، والهدف الطبيعي هو P، وتُغلق الصفقة آلياً عند الإغلاق تحته."
+  - "تجاهل الإعداد إذا كان السعر فوق R2. وقف زمني 20 شمعة. المخاطرة 2% وسقف الرافعة 10x."

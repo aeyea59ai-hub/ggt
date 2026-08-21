@@ -1,0 +1,75 @@
+id: S01
+side: short
+timeframe: 15min
+name_en: Fibonacci Golden Pocket rejection (short)
+name_ar: رفض الجيب الذهبي فيبوناتشي (شورت)
+family: fibonacci
+
+basis: >-
+  The mirror of the classic Fibonacci retracement trade: after an impulse leg
+  down, price retraces into the 0.618-0.786 golden pocket of that leg and the
+  downtrend resumes. Crypto adaptation: shorts are structurally different from
+  longs on a perpetual - you are paid funding when the crowd is long, and stop
+  hunts above obvious highs are the norm, so the invalidation sits beyond the
+  0.786 plus an ATR buffer and the optional funding filter prefers taking the
+  short when longs are crowded (funding > +0.005% per 8h).
+basis_ar: >-
+  الصورة المعاكسة لصفقة فيبوناتشي الكلاسيكية: بعد موجة هبوط قوية يرتد السعر إلى
+  منطقة 0.618-0.786 من نفس الموجة ثم يستأنف الهبوط. التعديل للكريبتو: الشورت في
+  العقود الدائمة يختلف عن اللونج — أنت تقبض التمويل عندما يكون السوق ممتلئاً
+  بالمشترين، وصيد الأوقاف فوق القمم الواضحة هو القاعدة، لذلك يوضع الوقف خلف مستوى
+  0.786 مضافاً إليه هامش ATR، ويفضّل فلتر التمويل الاختياري الدخول عندما يكون
+  التمويل موجباً (أكثر من 0.005% لكل 8 ساعات) أي أن اللونجات مزدحمة.
+
+session:
+  hours_utc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+entry:
+  all:
+    - {left: fib_dir, op: eq, right: -1, note: last confirmed leg was high -> low}
+    - {left: close, op: lt, right: ema200, note: 15m trend is down}
+    - {left: close, op: lt, right: ema200_htf, note: 1h trend is down}
+    - {left: touched_golden_pocket, op: eq, right: 1, note: this bar traded inside 0.618-0.786}
+    - {left: close, op: lt, right: fib_618, note: and closed back below the 0.618}
+    - {left: rsi14, op: lt, right: 60}
+    - {left: funding_rate_bp, op: gt, right: 0.5, optional: true, note: longs crowded = short fuel}
+  any:
+    - {left: bear_engulf, op: eq, right: 1}
+    - {left: shooting_star, op: eq, right: 1}
+    - {left: is_bear_bar, op: eq, right: 1}
+
+exit:
+  any:
+    - {left: close, op: cross_up, right: ema50, note: structure reclaimed}
+
+risk:
+  stop_type: level
+  stop_level: fib_786
+  stop_buffer_atr: 0.3
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.0
+  time_stop_bars: 24
+  max_leverage: 10
+  risk_pct: 2.0
+
+playbook_en:
+  - "Context: price below the 15m EMA200 AND below the 1h EMA200. Shorting above these is fighting the tape."
+  - "Draw the Fibonacci from the last confirmed swing HIGH down to the last confirmed swing LOW; the golden pocket 0.618-0.786 is your sell zone."
+  - "Trigger: a 15m candle trades inside the pocket and CLOSES back below the 0.618, with a bearish body / bearish engulfing / shooting star."
+  - "Entry: market SELL (open short) at the open of the next 15m candle."
+  - "Stop: 0.3 x ATR ABOVE the 0.786 level. Targets: 50% at 1R, 50% at 2R, breakeven after 1R, then trail 2 x ATR."
+  - "Time exit: 24 candles (6 hours). Shorts that stall get squeezed - do not marry them."
+  - "Leverage: cap 10x, risk 2%. Remember you PAY funding if the rate is negative and you RECEIVE it when it is positive."
+
+playbook_ar:
+  - "السياق: السعر تحت متوسط 200 على 15 دقيقة وتحت متوسط 200 على الساعة. البيع فوق هذين المتوسطين مقاومة للسوق."
+  - "ارسم فيبوناتشي من آخر قمة مؤكدة نزولاً إلى آخر قاع مؤكد؛ منطقة 0.618-0.786 هي منطقة البيع."
+  - "الإشارة: شمعة 15 دقيقة تدخل المنطقة وتغلق تحت مستوى 0.618، بجسم هابط أو ابتلاع هابط أو نجمة ساقطة."
+  - "الدخول: بيع سوق (فتح شورت) عند فتح الشمعة التالية."
+  - "الوقف: 0.3×ATR فوق مستوى 0.786. الأهداف: 50% عند 1R و50% عند 2R، ثم تعادل وتتبع 2×ATR."
+  - "الخروج الزمني: 24 شمعة (6 ساعات). الشورت المتوقف يتعرض للضغط الصاعد، فلا تتمسك به."
+  - "الرافعة: بحد أقصى 10x والمخاطرة 2%. تذكّر أنك تدفع التمويل إذا كان سالباً وتقبضه إذا كان موجباً."

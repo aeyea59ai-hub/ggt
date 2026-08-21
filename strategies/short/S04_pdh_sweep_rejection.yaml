@@ -1,0 +1,71 @@
+id: S04
+side: short
+timeframe: 15min
+name_en: Previous-day high sweep and rejection - bull trap (short)
+name_ar: صيد السيولة فوق قمة الأمس ثم الرفض - فخ المشترين (شورت)
+family: liquidity
+
+basis: >-
+  The bull-trap mirror of the turtle-soup / Wyckoff upthrust: buy-stops and short
+  liquidations cluster just above the obvious previous-day high; price is pushed
+  through them, the fuel is consumed, and price falls back. Crypto adaptation:
+  liquidation clusters above the high are visible to everyone on heatmaps, which
+  makes the sweep MORE likely, and the entry demands a close back BELOW the level
+  in the same candle so a genuine breakout is not shorted.
+basis_ar: >-
+  النسخة المعاكسة لصيد السيولة (upthrust عند وايكوف): أوامر الشراء الموقوفة وتصفيات
+  الشورت تتجمع فوق قمة الأمس الواضحة، فيُدفع السعر فوقها لتُستهلك تلك السيولة ثم
+  يعود للهبوط. التعديل للكريبتو: تجمعات التصفية فوق القمة مرئية للجميع على خرائط
+  الحرارة مما يجعل الصيد أكثر احتمالاً، ويشترط للدخول إغلاق الشمعة تحت المستوى حتى
+  لا نبيع اختراقاً حقيقياً.
+
+session:
+  hours_utc: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+
+entry:
+  all:
+    - {left: sweep_pdh, op: eq, right: 1, note: "wick above the prior day high then close below it"}
+    - {left: close, op: lt, right: prev_day_high}
+    - {left: upper_wick_ratio, op: gte, right: 0.3, note: rejection wick}
+    - {left: rsi14, op: lt, right: 75}
+    - {left: funding_rate_bp, op: gt, right: 1, optional: true, note: crowded longs to squeeze}
+  any:
+    - {left: shooting_star, op: eq, right: 1}
+    - {left: bear_engulf, op: eq, right: 1}
+    - {left: is_bear_bar, op: eq, right: 1}
+
+exit:
+  any:
+    - {left: close, op: gt, right: prev_day_high, note: it was a real breakout}
+
+risk:
+  stop_type: swing
+  stop_lookback: 3
+  stop_buffer_atr: 0.35
+  targets:
+    - {r: 1.0, portion: 0.4}
+    - {r: 2.0, portion: 0.6}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.5
+  time_stop_bars: 16
+  max_leverage: 12
+  risk_pct: 2.5
+
+playbook_en:
+  - "Every day at 00:00 UTC write down yesterday's high."
+  - "Trigger: a 15m candle wicks ABOVE yesterday's high but CLOSES back below it, upper wick at least 30% of the range."
+  - "Entry: market sell at the open of the next 15m candle."
+  - "Stop: above the high of the last 3 candles plus 0.35 x ATR - above the sweep wick, never at it."
+  - "Targets: 40% at 1R, 60% at 2R (the magnet is the daily VWAP, then yesterday's low)."
+  - "Invalidation: any 15m close back above yesterday's high. Time stop 16 candles (4 hours)."
+  - "Fires at any hour including weekends. Risk 2.5%, leverage cap 12x."
+
+playbook_ar:
+  - "كل يوم عند 00:00 UTC سجّل قمة الأمس."
+  - "الإشارة: شمعة 15 دقيقة تخترق بذيلها قمة الأمس لكنها تغلق تحتها، والذيل العلوي لا يقل عن 30% من مدى الشمعة."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية."
+  - "الوقف: فوق أعلى قمة لآخر 3 شمعات زائد 0.35×ATR — فوق ذيل الصيد وليس عنده."
+  - "الأهداف: 40% عند 1R و60% عند 2R (الهدف الطبيعي هو الفيواب اليومي ثم قاع الأمس)."
+  - "الإلغاء: أي إغلاق 15 دقيقة فوق قمة الأمس. ووقف زمني 16 شمعة (4 ساعات)."
+  - "تعمل في أي ساعة وحتى نهاية الأسبوع. المخاطرة 2.5% وسقف الرافعة 12x."

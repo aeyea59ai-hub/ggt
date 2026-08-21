@@ -1,0 +1,69 @@
+id: S02
+side: short
+timeframe: 5min
+name_en: VWAP loss and rejection in a downtrend (short)
+name_ar: كسر الفيواب والرفض في اتجاه هابط (شورت)
+family: vwap
+
+basis: >-
+  The mirror of the VWAP reclaim: price that loses the daily VWAP while the trend
+  is down tends to keep trading below it, because VWAP becomes the level short
+  desks defend and long desks are underwater. Crypto adaptation: VWAP is anchored
+  to 00:00 UTC, the trade is restricted to London/NY hours, and an ATR filter
+  removes news candles where the "VWAP loss" is just a spike that snaps straight
+  back and stops you out.
+basis_ar: >-
+  عكس صفقة استعادة الفيواب: عندما يفقد السعر فيواب اليوم في اتجاه هابط يميل للبقاء
+  تحته، لأن الفيواب يصبح المستوى الذي يدافع عنه البائعون بينما المشترون في خسارة.
+  التعديل للكريبتو: الفيواب مثبّت على 00:00 UTC، والصفقة محصورة في ساعات لندن
+  ونيويورك، وفلتر ATR يستبعد شمعات الأخبار التي يكون فيها "كسر الفيواب" مجرد
+  اختراق سريع يرتد ويضرب وقفك.
+
+session:
+  hours_utc: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  days: [0, 1, 2, 3, 4]
+
+entry:
+  all:
+    - {left: close, op: cross_down, right: vwap, note: loses the daily VWAP}
+    - {left: ema50, op: lt, right: ema200, note: intraday trend is down}
+    - {left: close, op: lt, right: ema50_htf, note: 1h structure is down}
+    - {left: vol_ratio, op: gte, right: 1.2}
+    - {left: rsi14, op: lt, right: 50}
+  none:
+    - {left: atr_pct, op: gt, right: 1.2, note: skip news-driven spikes}
+
+exit:
+  any:
+    - {left: close, op: cross_up, right: vwap, note: "VWAP reclaimed so the thesis is dead"}
+
+risk:
+  stop_type: atr
+  stop_atr_mult: 1.2
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.5
+  trail_activate_r: 1.0
+  time_stop_bars: 36
+  max_leverage: 15
+  risk_pct: 2.0
+
+playbook_en:
+  - "Only 07:00-20:00 UTC on weekdays."
+  - "Context: EMA50 below EMA200 on the 5m and price below the 1h EMA50."
+  - "Trigger: a 5m candle closes BELOW the daily VWAP after being above it, volume >= 1.2x average, RSI below 50."
+  - "Entry: market sell at the open of the next 5m candle. Skip if ATR > 1.2% of price."
+  - "Stop: 1.2 x ATR above entry. Targets: 50% at 1R, 50% at 2R, breakeven after 1R, trail 2.5 x ATR."
+  - "Hard exits: a 5m close back above VWAP, or 36 candles (3 hours)."
+  - "Risk 2%, leverage cap 15x."
+
+playbook_ar:
+  - "فقط بين 07:00 و20:00 UTC في أيام العمل."
+  - "السياق: متوسط 50 تحت متوسط 200 على 5 دقائق، والسعر تحت متوسط 50 على الساعة."
+  - "الإشارة: إغلاق شمعة 5 دقائق تحت الفيواب اليومي بعد أن كانت فوقه، بفوليوم 1.2 ضعف المتوسط، وRSI تحت 50."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية. تجاهل الإشارة إذا كان ATR أكبر من 1.2% من السعر."
+  - "الوقف: 1.2×ATR فوق الدخول. الأهداف: 50% عند 1R و50% عند 2R، ثم تعادل وتتبع 2.5×ATR."
+  - "خروج إجباري: إغلاق 5 دقائق فوق الفيواب، أو مرور 36 شمعة (3 ساعات)."
+  - "المخاطرة 2% وسقف الرافعة 15x."

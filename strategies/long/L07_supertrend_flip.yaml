@@ -1,0 +1,66 @@
+id: L07
+side: long
+timeframe: 5min
+name_en: Supertrend flip with volume expansion (long)
+name_ar: انقلاب السوبرترند مع تمدد الفوليوم (لونج)
+family: trend-following
+
+basis: >-
+  Supertrend (ATR-band trend follower, Olivier Seban) flipping from red to green
+  is a mechanical, non-repainting trend-change signal. Crypto adaptation: on a 5m
+  BTC chart Supertrend flips constantly in chop, so the flip is only accepted when
+  it comes with a volume expansion (>=1.3x the 20-bar average) and agrees with the
+  1h EMA50 - i.e. the fast signal must be endorsed by a slower clock.
+basis_ar: >-
+  مؤشر السوبرترند (متتبع اتجاه مبني على ATR - أوليفييه سيبان) عند انقلابه من أحمر
+  إلى أخضر يعطي إشارة اتجاه ميكانيكية لا يُعاد رسمها. التعديل للكريبتو: على فريم
+  5 دقائق ينقلب السوبرترند كثيراً في العرض، لذلك لا نقبل الانقلاب إلا مع تمدد
+  فوليوم (1.3 ضعف متوسط 20 شمعة) وتوافق مع متوسط 50 على الساعة، أي أن الإشارة
+  السريعة يجب أن يعتمدها فريم أبطأ.
+
+session:
+  hours_utc: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+entry:
+  all:
+    - {left: st_dir, op: cross_up, right: 0, note: Supertrend flips to bullish}
+    - {left: vol_ratio, op: gte, right: 1.3}
+    - {left: close, op: gt, right: ema50_htf, note: agrees with the 1h trend}
+    - {left: rsi14, op: gt, right: 50}
+  none:
+    - {left: is_weekend, op: eq, right: 1, note: thin weekend books produce fake flips}
+
+exit:
+  any:
+    - {left: st_dir, op: cross_down, right: 0, note: Supertrend flipped back}
+
+risk:
+  stop_type: atr
+  stop_atr_mult: 1.2
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.0
+  time_stop_bars: 48
+  max_leverage: 15
+  risk_pct: 2.0
+
+playbook_en:
+  - "Chart: 5m with Supertrend(10, 3). Trade 06:00-21:00 UTC, weekdays only."
+  - "Trigger: the Supertrend line flips below price (red to green) on a candle whose volume is >= 1.3x the 20-bar average, price above the 1h EMA50, RSI above 50."
+  - "Entry: market buy at the open of the next 5m candle."
+  - "Stop: 1.2 x ATR(14) below entry (usually just under the Supertrend line)."
+  - "Targets: 50% at 1R, 50% at 2R, breakeven after 1R then trail 2 x ATR."
+  - "Exit immediately if the Supertrend flips back to red, or after 48 candles (4 hours)."
+  - "Risk 2%, leverage cap 15x. This one produces the most signals - respect the daily loss limit."
+
+playbook_ar:
+  - "الشارت: 5 دقائق مع سوبرترند (10، 3). التداول من 06:00 إلى 21:00 UTC وأيام العمل فقط."
+  - "الإشارة: انقلاب خط السوبرترند إلى أسفل السعر (أحمر إلى أخضر) على شمعة فوليومها 1.3 ضعف المتوسط، والسعر فوق متوسط 50 على الساعة، وRSI فوق 50."
+  - "الدخول: شراء سوق عند فتح شمعة الـ5 دقائق التالية."
+  - "الوقف: 1.2×ATR تحت الدخول (عادة تحت خط السوبرترند مباشرة)."
+  - "الأهداف: 50% عند 1R و50% عند 2R، ثم تعادل وتتبع 2×ATR."
+  - "اخرج فوراً إذا انقلب السوبرترند للأحمر، أو بعد 48 شمعة (4 ساعات)."
+  - "المخاطرة 2% وسقف الرافعة 15x. هذه أكثر استراتيجية تعطي إشارات، فالتزم بحد الخسارة اليومي."

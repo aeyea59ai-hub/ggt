@@ -1,0 +1,68 @@
+id: S10
+side: short
+timeframe: 15min
+name_en: Break of structure with Fibonacci extension targets (short)
+name_ar: كسر الهيكل هبوطاً مع أهداف امتداد فيبوناتشي (شورت)
+family: fibonacci
+
+basis: >-
+  Measured move on the short side: a close below the last confirmed swing low
+  says the down leg is repeating, and the 1.272 / 1.618 Fibonacci extensions of
+  that leg become the objective targets. Crypto adaptation: the break must CLOSE
+  below the level with above-average volume and ADX >= 18 to filter the one-candle
+  fake breakdowns that BTC produces constantly, and the stop sits above the
+  retracement high that produced the break.
+basis_ar: >-
+  الحركة المقيسة في الجانب الهابط: الإغلاق تحت آخر قاع مؤكد يعني تكرار موجة الهبوط،
+  فتصبح امتدادات فيبوناتشي 1.272 و1.618 لتلك الموجة أهدافاً موضوعية. التعديل
+  للكريبتو: يشترط إغلاق تحت المستوى بفوليوم أعلى من المتوسط وADX لا يقل عن 18
+  لتصفية الكسور الكاذبة بشمعة واحدة التي يكثر منها البيتكوين، ويوضع الوقف فوق قمة
+  التصحيح التي نتج عنها الكسر.
+
+session:
+  hours_utc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+
+entry:
+  all:
+    - {left: fib_dir, op: eq, right: -1, note: the reference leg is a down leg}
+    - {left: close, op: cross_down, right: fib_leg_low, note: break of the leg low}
+    - {left: vol_ratio, op: gte, right: 1.2}
+    - {left: adx14, op: gte, right: 18}
+    - {left: close, op: lt, right: vwap}
+    - {left: oi_change_pct, op: gt, right: 0, optional: true}
+
+exit:
+  any:
+    - {left: close, op: cross_up, right: ema21}
+
+risk:
+  stop_type: swing
+  stop_lookback: 6
+  stop_buffer_atr: 0.25
+  targets:
+    - {r: 1.2, portion: 0.5}
+    - {r: 2.5, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.5
+  trail_activate_r: 1.2
+  time_stop_bars: 28
+  max_leverage: 12
+  risk_pct: 2.5
+
+playbook_en:
+  - "Identify the last confirmed down leg (swing high -> swing low) and project the 1.272 and 1.618 extensions below it."
+  - "Trigger: a 15m candle CLOSES below the swing low, volume >= 1.2x average, ADX >= 18, price below the daily VWAP."
+  - "Entry: market sell at the open of the next 15m candle."
+  - "Stop: above the highest high of the last 6 candles plus 0.25 x ATR."
+  - "Targets: 50% at 1.2R and 50% at 2.5R, which sit close to the 1.272 and 1.618 extensions on the chart."
+  - "Exit: a close back above EMA21, or 28 candles (7 hours)."
+  - "Risk 2.5%, leverage cap 12x. Downside breaks are fast - if it does not move within 2 candles, it is not the trade."
+
+playbook_ar:
+  - "حدد آخر موجة هابطة مؤكدة (قمة ← قاع) وأسقط امتدادي 1.272 و1.618 تحتها."
+  - "الإشارة: شمعة 15 دقيقة تغلق تحت القاع، بفوليوم لا يقل عن 1.2 ضعف المتوسط، وADX لا يقل عن 18، والسعر تحت الفيواب اليومي."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية."
+  - "الوقف: فوق أعلى قمة لآخر 6 شمعات زائد 0.25×ATR."
+  - "الأهداف: 50% عند 1.2R و50% عند 2.5R، وهما قريبان من مستويي 1.272 و1.618 على الشارت."
+  - "الخروج: إغلاق فوق متوسط 21، أو بعد 28 شمعة (7 ساعات)."
+  - "المخاطرة 2.5% وسقف الرافعة 12x. الكسور الهابطة سريعة: إذا لم تتحرك خلال شمعتين فهي ليست الصفقة المطلوبة."

@@ -1,0 +1,66 @@
+id: L08
+side: long
+timeframe: 15min
+name_en: Bollinger/Keltner squeeze breakout (long)
+name_ar: انفجار الانضغاط بولنجر/كيلتنر (لونج)
+family: volatility-breakout
+
+basis: >-
+  The TTM Squeeze (John Carter): when the Bollinger Bands contract INSIDE the
+  Keltner Channels, volatility is compressed and the release usually produces a
+  fast directional move. Crypto adaptation: BTC compresses most often during the
+  Asian session and releases on the London/NY open, so the squeeze is measured on
+  15m but only traded from 06:00 UTC onward, and the release must be a close
+  outside the upper band on above-average volume - not merely the squeeze ending.
+basis_ar: >-
+  استراتيجية الانضغاط (جون كارتر): عندما تنكمش أشرطة بولنجر داخل قنوات كيلتنر يكون
+  التذبذب مضغوطاً، وغالباً ينتج عن تحرره حركة سريعة في اتجاه واحد. التعديل للكريبتو:
+  البيتكوين ينضغط عادة في الجلسة الآسيوية وينفجر عند افتتاح لندن/نيويورك، لذلك نقيس
+  الانضغاط على 15 دقيقة لكن لا نتداوله إلا من 06:00 UTC، ويشترط إغلاق خارج الشريط
+  العلوي بفوليوم أعلى من المتوسط، وليس مجرد انتهاء الانضغاط.
+
+session:
+  hours_utc: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+
+entry:
+  all:
+    - {left: "squeeze_on[1]", op: eq, right: 1, note: previous bar was still compressed}
+    - {left: close, op: cross_up, right: bb_upper, note: release to the upside}
+    - {left: vol_z, op: gte, right: 1.0}
+    - {left: ema9, op: gt, right: ema21}
+    - {left: bb_width_rank, op: lt, right: 0.5, note: volatility still historically low}
+
+exit:
+  any:
+    - {left: close, op: cross_down, right: bb_mid, note: back to the mean = move is over}
+
+risk:
+  stop_type: atr
+  stop_atr_mult: 1.5
+  targets:
+    - {r: 1.5, portion: 0.5}
+    - {r: 3.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.5
+  trail_activate_r: 1.5
+  time_stop_bars: 24
+  max_leverage: 12
+  risk_pct: 2.5
+
+playbook_en:
+  - "Chart: 15m with Bollinger(20,2) and Keltner(20,1.5). The squeeze is ON while the Bollinger bands sit inside the Keltner channels."
+  - "Trigger: the FIRST candle after a squeeze that closes above the upper Bollinger band, volume z-score >= 1, EMA9 above EMA21."
+  - "Entry: market buy at the open of the next 15m candle. Between 06:00 and 20:00 UTC only."
+  - "Stop: 1.5 x ATR(14) below entry."
+  - "Targets: 50% at 1.5R, 50% at 3R - squeeze releases are the one setup worth holding for a bigger multiple; trail 2.5 x ATR after 1.5R."
+  - "Exit: a close back below the Bollinger midline, or 24 candles (6 hours)."
+  - "Risk 2.5%, leverage cap 12x."
+
+playbook_ar:
+  - "الشارت: 15 دقيقة مع بولنجر (20،2) وكيلتنر (20،1.5). يكون الانضغاط فعّالاً طالما بولنجر داخل كيلتنر."
+  - "الإشارة: أول شمعة بعد الانضغاط تغلق فوق شريط بولنجر العلوي، مع فوليوم z-score لا يقل عن 1، ومتوسط 9 فوق متوسط 21."
+  - "الدخول: شراء سوق عند فتح الشمعة التالية، بين 06:00 و20:00 UTC فقط."
+  - "الوقف: 1.5×ATR تحت الدخول."
+  - "الأهداف: 50% عند 1.5R و50% عند 3R — انفجار الانضغاط هو الإعداد الوحيد الذي يستحق هدفاً أكبر، مع تتبع 2.5×ATR بعد 1.5R."
+  - "الخروج: إغلاق تحت خط بولنجر الأوسط، أو بعد 24 شمعة (6 ساعات)."
+  - "المخاطرة 2.5% وسقف الرافعة 12x."

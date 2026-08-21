@@ -1,0 +1,64 @@
+id: S08
+side: short
+timeframe: 15min
+name_en: Bollinger/Keltner squeeze breakdown (short)
+name_ar: انفجار الانضغاط هبوطاً بولنجر/كيلتنر (شورت)
+family: volatility-breakout
+
+basis: >-
+  TTM Squeeze (John Carter) resolving to the downside: compressed volatility
+  (Bollinger inside Keltner) releasing below the lower band. Crypto adaptation:
+  downside releases in BTC are amplified by long liquidations, which is why the
+  second target is 3R; the entry still requires a CLOSE outside the band plus a
+  volume expansion, otherwise you are shorting the wick of a fake breakdown.
+basis_ar: >-
+  استراتيجية الانضغاط (جون كارتر) عندما تُحل هبوطاً: تذبذب مضغوط (بولنجر داخل
+  كيلتنر) ثم تحرر تحت الشريط السفلي. التعديل للكريبتو: الانفجار الهابط في البيتكوين
+  تضخّمه تصفيات اللونج، ولهذا الهدف الثاني عند 3R؛ ويظل شرط الدخول إغلاقاً خارج
+  الشريط مع تمدد فوليوم، وإلا فأنت تبيع ذيل كسر كاذب.
+
+session:
+  hours_utc: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+
+entry:
+  all:
+    - {left: "squeeze_on[1]", op: eq, right: 1}
+    - {left: close, op: cross_down, right: bb_lower}
+    - {left: vol_z, op: gte, right: 1.0}
+    - {left: ema9, op: lt, right: ema21}
+    - {left: bb_width_rank, op: lt, right: 0.5}
+
+exit:
+  any:
+    - {left: close, op: cross_up, right: bb_mid}
+
+risk:
+  stop_type: atr
+  stop_atr_mult: 1.5
+  targets:
+    - {r: 1.5, portion: 0.5}
+    - {r: 3.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.5
+  trail_activate_r: 1.5
+  time_stop_bars: 24
+  max_leverage: 12
+  risk_pct: 2.5
+
+playbook_en:
+  - "Chart: 15m, Bollinger(20,2) inside Keltner(20,1.5) = squeeze on."
+  - "Trigger: the FIRST candle after the squeeze that closes below the lower Bollinger band, volume z-score >= 1, EMA9 below EMA21."
+  - "Entry: market sell at the open of the next 15m candle, 06:00-20:00 UTC."
+  - "Stop: 1.5 x ATR above entry."
+  - "Targets: 50% at 1.5R, 50% at 3R; trail 2.5 x ATR after 1.5R."
+  - "Exit: a close back above the Bollinger midline, or 24 candles (6 hours)."
+  - "Risk 2.5%, leverage cap 12x."
+
+playbook_ar:
+  - "الشارت: 15 دقيقة، وبولنجر (20،2) داخل كيلتنر (20،1.5) يعني انضغاطاً فعّالاً."
+  - "الإشارة: أول شمعة بعد الانضغاط تغلق تحت شريط بولنجر السفلي، بفوليوم z-score لا يقل عن 1، ومتوسط 9 تحت متوسط 21."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية، بين 06:00 و20:00 UTC."
+  - "الوقف: 1.5×ATR فوق الدخول."
+  - "الأهداف: 50% عند 1.5R و50% عند 3R، مع تتبع 2.5×ATR بعد 1.5R."
+  - "الخروج: إغلاق فوق خط بولنجر الأوسط، أو بعد 24 شمعة (6 ساعات)."
+  - "المخاطرة 2.5% وسقف الرافعة 12x."
