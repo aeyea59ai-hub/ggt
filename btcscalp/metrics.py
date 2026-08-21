@@ -59,6 +59,7 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
                 "avg_mfe_r": 0.0,
                 "avg_mae_r": 0.0,
                 "max_consecutive_losses": 0,
+                "avg_gross_r": 0.0,
                 "avg_cost_r": 0.0,
                 "breakeven_win_rate": 0.0,
                 "exit_reasons": {},
@@ -76,6 +77,7 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
     final_equity = float(frame["equity_after"].iloc[-1])
     # cost drag: how much of one R the round-trip fees and funding eat
     cost_r = float((frame["fees"] + frame["funding"]).div(frame["risk_amount"]).mean())
+    gross_r = float(frame["gross_pnl"].div(frame["risk_amount"]).mean())
     avg_win_r = float(frame.loc[net > 0, "r_multiple"].mean()) if len(wins) else 0.0
     avg_loss_r = float(-frame.loc[net <= 0, "r_multiple"].mean()) if len(losses) else 0.0
     breakeven_wr = (
@@ -106,6 +108,7 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
             "avg_mfe_r": round(float(frame["mfe_r"].mean()), 2),
             "avg_mae_r": round(float(frame["mae_r"].mean()), 2),
             "max_consecutive_losses": _streak(list(net <= 0)),
+            "avg_gross_r": round(gross_r, 3),
             "avg_cost_r": round(cost_r, 3),
             "breakeven_win_rate": round(breakeven_wr, 1),
             "exit_reasons": dict(Counter(frame["exit_reason"])),

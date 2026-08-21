@@ -292,36 +292,42 @@ def _render(
         )
         text.append("")
         headers = (
-            ["الاستراتيجية", "صفقات", "تكلفة/صفقة (R)", "ربح% فعلي", "ربح% للتعادل", "الفارق"]
+            ["الاستراتيجية", "صفقات", "R قبل التكلفة", "تكلفة/صفقة (R)", "R بعد التكلفة", "ربح% فعلي", "ربح% للتعادل"]
             if ar
-            else ["strategy", "trades", "cost per trade (R)", "actual win%", "break-even win%", "edge"]
+            else ["strategy", "trades", "gross R", "cost (R)", "net R", "actual win%", "break-even win%"]
         )
         rows = []
         for s in sorted(traded, key=lambda x: -x["trades"]):
-            gap = s["win_rate"] - s["breakeven_win_rate"]
             rows.append(
                 [
                     f"`{s['strategy']}`",
                     s["trades"],
+                    _fmt(s["avg_gross_r"], 3),
                     _fmt(s["avg_cost_r"], 3),
+                    _fmt(s["avg_r"], 3),
                     _fmt(s["win_rate"], 1),
                     _fmt(s["breakeven_win_rate"], 1),
-                    ("+" if gap >= 0 else "") + _fmt(gap, 1),
                 ]
             )
         text.append(_table(headers, rows))
         text.append("")
-        avg_cost = sum(s["avg_cost_r"] for s in traded) / len(traded)
+        n_tr = sum(s["trades"] for s in traded)
+        avg_cost = sum(s["avg_cost_r"] * s["trades"] for s in traded) / n_tr
+        avg_gross = sum(s["avg_gross_r"] * s["trades"] for s in traded) / n_tr
         text.append(
-            f"**متوسط التكلفة عبر كل الاستراتيجيات: {avg_cost:.2f}R لكل صفقة.** أي أن وقفاً بمسافة "
-            f"قصيرة يجعل العمولة تلتهم ثلث المخاطرة تقريباً، ولهذا لا تنجح المضاربة السريعة بأهداف 1:1 "
-            f"إلا بنسبة ربح عالية جداً. الحل: أهداف أكبر (2R وما فوق)، أو دخول بأوامر Limit بعمولة "
-            f"صانع السيولة، أو صفقات أقل وأدق."
+            f"**متوسط النتيجة قبل التكاليف {avg_gross:+.2f}R، ومتوسط التكلفة {avg_cost:.2f}R، "
+            f"فيصبح الصافي {avg_gross - avg_cost:+.2f}R لكل صفقة.** هذا هو الدرس الأهم في التقرير كله: "
+            f"مع وقف قصير بحجم المضاربة السريعة تلتهم العمولة ذهاباً وإياباً نحو ربع المخاطرة، فأي "
+            f"استراتيجية يجب أن تتفوق على {avg_cost:.2f}R قبل أن تربح ريالاً واحداً. العلاج: أهداف أكبر "
+            f"(2R فأعلى)، أو دخول بأوامر Limit بعمولة صانع السيولة (0.02% بدل 0.05%)، أو خصم عمولة، "
+            f"أو ببساطة صفقات أقل وأدق."
             if ar
-            else f"**Average cost across all strategies: {avg_cost:.2f}R per trade.** With scalp-sized "
-            f"stops the round trip eats roughly a third of the risk, which is why 1:1 scalping needs an "
-            f"unrealistically high win rate. The fixes: bigger targets (2R+), maker (limit) entries at "
-            f"the lower fee tier, or simply fewer and better trades."
+            else f"**Average result before costs {avg_gross:+.2f}R, average cost {avg_cost:.2f}R, "
+            f"so net {avg_gross - avg_cost:+.2f}R per trade.** This is the most important line in the "
+            f"whole report: with scalp-sized stops the round trip eats about a quarter of the risk, so "
+            f"a strategy has to beat {avg_cost:.2f}R before it makes a single dollar. The fixes: bigger "
+            f"targets (2R+), maker (limit) entries at 0.02% instead of 0.05%, a fee discount, or simply "
+            f"fewer and better trades."
         )
         text.append("")
 

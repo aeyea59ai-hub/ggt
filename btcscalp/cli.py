@@ -80,6 +80,16 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def cmd_docs(args: argparse.Namespace) -> int:
+    from .docs import build_strategy_docs
+
+    specs = load_all(args.strategies)
+    paths = build_strategy_docs(specs, args.out)
+    for lang, path in paths.items():
+        print(f"{lang}: {path}")
+    return 0
+
+
 def cmd_features(_: argparse.Namespace) -> int:
     names = feature_names()
     print(f"{len(names)} features available to strategy rules:\n")
@@ -159,6 +169,11 @@ def build_parser() -> argparse.ArgumentParser:
     validate = sub.add_parser("validate", help="check every rule against the feature set")
     validate.add_argument("--strategies", default="strategies")
     validate.set_defaults(func=cmd_validate)
+
+    docs = sub.add_parser("docs", help="regenerate the strategy catalogue from the yaml specs")
+    docs.add_argument("--strategies", default="strategies")
+    docs.add_argument("--out", default="docs")
+    docs.set_defaults(func=cmd_docs)
 
     features = sub.add_parser("features", help="print every feature name a rule may use")
     features.set_defaults(func=cmd_features)
