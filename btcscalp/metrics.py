@@ -59,6 +59,8 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
                 "avg_mfe_r": 0.0,
                 "avg_mae_r": 0.0,
                 "max_consecutive_losses": 0,
+                "avg_cost_r": 0.0,
+                "breakeven_win_rate": 0.0,
                 "exit_reasons": {},
                 "final_equity": round(initial_equity, 2),
             }
@@ -72,6 +74,13 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
     gross_loss = float(-losses.sum())
     dd_abs, dd_pct = max_drawdown(result.equity_curve)
     final_equity = float(frame["equity_after"].iloc[-1])
+    # cost drag: how much of one R the round-trip fees and funding eat
+    cost_r = float((frame["fees"] + frame["funding"]).div(frame["risk_amount"]).mean())
+    avg_win_r = float(frame.loc[net > 0, "r_multiple"].mean()) if len(wins) else 0.0
+    avg_loss_r = float(-frame.loc[net <= 0, "r_multiple"].mean()) if len(losses) else 0.0
+    breakeven_wr = (
+        100.0 * avg_loss_r / (avg_win_r + avg_loss_r) if (avg_win_r + avg_loss_r) > 0 else 0.0
+    )
 
     stats.update(
         {
@@ -97,6 +106,8 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
             "avg_mfe_r": round(float(frame["mfe_r"].mean()), 2),
             "avg_mae_r": round(float(frame["mae_r"].mean()), 2),
             "max_consecutive_losses": _streak(list(net <= 0)),
+            "avg_cost_r": round(cost_r, 3),
+            "breakeven_win_rate": round(breakeven_wr, 1),
             "exit_reasons": dict(Counter(frame["exit_reason"])),
             "final_equity": round(final_equity, 2),
         }
@@ -105,12 +116,18 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
 
 
 def portfolio_curve(results: list[BacktestResult], initial_equity: float) -> pd.Series:
-    """Equity of an account that runs every strategy in parallel, sized independently."""
+    """Equity of a book that funds every strategy with its own ``initial_equity``.
+
+    Each strategy is an independent account, so the starting capital of the book
+    is ``initial_equity * number_of_strategies``; using a single account's equity
+    as the base would report a meaningless drawdown percentage.
+    """
     frames = [r.trades_frame for r in results if not r.trades_frame.empty]
     if not frames:
         return pd.Series(dtype=float)
     trades = pd.concat(frames).sort_values("exit_time")
+    book = initial_equity * max(len(results), 1)
     return pd.Series(
-        initial_equity + trades["net_pnl"].cumsum().to_numpy(),
+        book + trades["net_pnl"].cumsum().to_numpy(),
         index=pd.DatetimeIndex(trades["exit_time"]),
     )

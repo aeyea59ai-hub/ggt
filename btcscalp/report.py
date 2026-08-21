@@ -132,6 +132,7 @@ def build_report(
         "trades": str(out / "trades.csv"),
         "report_en": str(out / "report_en.md"),
         "report_ar": str(out / "report_ar.md"),
+        "equity": str(out / "equity_portfolio.csv"),
     }
 
 
@@ -161,6 +162,30 @@ def _render(
     if dataset.is_simulated:
         text.append(SIM_BANNER_AR if ar else SIM_BANNER_EN)
         text.append("")
+        data_start = str(prov.get("start", ""))[:10]
+        data_end = str(win["end"])[:10]
+        text.append("```bash")
+        text.append(
+            "# 1) download the real klines, including the warm-up weeks the indicators need"
+            if not ar
+            else "# 1) نزّل الشمعات الحقيقية مع أسابيع التسخين التي تحتاجها المؤشرات"
+        )
+        text.append(
+            f"python -m btcscalp fetch --symbol BTCUSDT --interval 5m "
+            f"--start {data_start} --end {data_end} --out data/BTCUSDT-5m.csv"
+        )
+        text.append(
+            "# 2) re-run this exact report on the real data"
+            if not ar
+            else "# 2) أعد تشغيل نفس التقرير على البيانات الحقيقية"
+        )
+        text.append(
+            f"python -m btcscalp backtest --csv data/BTCUSDT-5m.csv "
+            f"--start {data_start} --end {data_end} --trade-start {str(win['start'])[:10]} "
+            f"--equity {config.initial_equity:g} --out reports/august-2026-real"
+        )
+        text.append("```")
+        text.append("")
 
     text.append("## " + ("1. البيانات المستخدمة" if ar else "1. Dataset"))
     text.append("")
@@ -175,7 +200,7 @@ def _render(
         ["نافذة التداول" if ar else "trading window", f"{win['start']} → {win['end']}"],
         ["بصمة البيانات" if ar else "dataset fingerprint", str(prov.get("fingerprint"))],
     ]
-    text.append(_table(["#", "#"] if False else (["الحقل", "القيمة"] if ar else ["field", "value"]), rows))
+    text.append(_table(["الحقل", "القيمة"] if ar else ["field", "value"], rows))
     text.append("")
 
     text.append("## " + ("2. إعدادات الحساب والتكاليف" if ar else "2. Account and cost model"))
@@ -254,11 +279,57 @@ def _render(
     text.append(_table(headers, rows))
     text.append("")
 
-    winners = [s for s in stats if s["trades"] > 0]
+    traded = [s for s in stats if s["trades"] > 0]
+    if traded:
+        text.append("## " + ("5. تكلفة التداول (أهم رقم للمضارب)" if ar else "5. Cost drag (the number scalpers ignore)"))
+        text.append("")
+        text.append(
+            "متوسط ما تأكله العمولات والتمويل من كل صفقة، مقاساً بوحدة المخاطرة R، ونسبة الربح "
+            "اللازمة للتعادل بمتوسط الربح/الخسارة الفعلي لهذه الاستراتيجية."
+            if ar
+            else "How much of one unit of risk (R) the round-trip fees and funding eat, and the "
+            "win rate each strategy needs just to break even at its realised win/loss sizes."
+        )
+        text.append("")
+        headers = (
+            ["الاستراتيجية", "صفقات", "تكلفة/صفقة (R)", "ربح% فعلي", "ربح% للتعادل", "الفارق"]
+            if ar
+            else ["strategy", "trades", "cost per trade (R)", "actual win%", "break-even win%", "edge"]
+        )
+        rows = []
+        for s in sorted(traded, key=lambda x: -x["trades"]):
+            gap = s["win_rate"] - s["breakeven_win_rate"]
+            rows.append(
+                [
+                    f"`{s['strategy']}`",
+                    s["trades"],
+                    _fmt(s["avg_cost_r"], 3),
+                    _fmt(s["win_rate"], 1),
+                    _fmt(s["breakeven_win_rate"], 1),
+                    ("+" if gap >= 0 else "") + _fmt(gap, 1),
+                ]
+            )
+        text.append(_table(headers, rows))
+        text.append("")
+        avg_cost = sum(s["avg_cost_r"] for s in traded) / len(traded)
+        text.append(
+            f"**متوسط التكلفة عبر كل الاستراتيجيات: {avg_cost:.2f}R لكل صفقة.** أي أن وقفاً بمسافة "
+            f"قصيرة يجعل العمولة تلتهم ثلث المخاطرة تقريباً، ولهذا لا تنجح المضاربة السريعة بأهداف 1:1 "
+            f"إلا بنسبة ربح عالية جداً. الحل: أهداف أكبر (2R وما فوق)، أو دخول بأوامر Limit بعمولة "
+            f"صانع السيولة، أو صفقات أقل وأدق."
+            if ar
+            else f"**Average cost across all strategies: {avg_cost:.2f}R per trade.** With scalp-sized "
+            f"stops the round trip eats roughly a third of the risk, which is why 1:1 scalping needs an "
+            f"unrealistically high win rate. The fixes: bigger targets (2R+), maker (limit) entries at "
+            f"the lower fee tier, or simply fewer and better trades."
+        )
+        text.append("")
+
+    winners = traded
     if winners:
         best = winners[0]
         spec = by_id.get(best["strategy"])
-        text.append("## " + ("5. أفضل استراتيجية بالتفصيل" if ar else "5. Best strategy in detail"))
+        text.append("## " + ("6. أفضل استراتيجية بالتفصيل" if ar else "6. Best strategy in detail"))
         text.append("")
         if spec:
             text.append(f"**`{spec.id}` - {spec.name_ar if ar else spec.name_en}**")
@@ -311,7 +382,7 @@ def _render(
             text.append("")
 
     if not daily.empty:
-        text.append("## " + ("6. الأداء اليومي (كل الاستراتيجيات)" if ar else "6. Day by day (all strategies)"))
+        text.append("## " + ("7. الأداء اليومي (كل الاستراتيجيات)" if ar else "7. Day by day (all strategies)"))
         text.append("")
         rows = [
             [str(r.date.date()), int(r.trades), _fmt(float(r.net_pnl))] for r in daily.itertuples()
@@ -321,7 +392,7 @@ def _render(
         )
         text.append("")
 
-    text.append("## " + ("7. ملاحظات وحدود الاختبار" if ar else "7. Notes and limitations"))
+    text.append("## " + ("8. ملاحظات وحدود الاختبار" if ar else "8. Notes and limitations"))
     text.append("")
     notes_en = [
         "No parameter was tuned to these results - this is the first, untouched run of the "
@@ -349,6 +420,19 @@ def _render(
         "نافذة 3 أسابيع عيّنة صغيرة: مع 10-40 صفقة لكل استراتيجية يكون الترتيب متأثراً "
         "بالحظ. استخدمه لكشف القواعد المكسورة، لا كدليل على أفضلية دائمة.",
     ]
+    if dataset.is_simulated:
+        notes_en.append(
+            "The simulated tape is close to a random walk, so **no** strategy can show a real "
+            "edge on it - by construction. What this run does prove is that every rule fires, "
+            "that the risk/exit machinery behaves, and exactly how much the cost model eats. "
+            "The ranking becomes meaningful only after you re-run it on real klines."
+        )
+        notes_ar.append(
+            "الشمعات المُحاكاة قريبة من المشي العشوائي، لذلك **لا يمكن** لأي استراتيجية أن تُظهر "
+            "أفضلية حقيقية عليها بحكم التكوين. ما يثبته هذا التشغيل هو أن كل قاعدة تعمل، وأن آلية "
+            "الوقف والأهداف سليمة، ومقدار ما تأكله التكاليف بالضبط. الترتيب يصبح ذا معنى فقط بعد "
+            "إعادة التشغيل على شمعات حقيقية."
+        )
     for note in notes_ar if ar else notes_en:
         text.append(f"- {note}")
     if head["inactive_filters"]:

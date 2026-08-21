@@ -232,7 +232,9 @@ def synthetic_ohlcv(
         )
         rows[i] = (open_px, high, low, close, volume)
 
-    return pd.DataFrame(rows, columns=OHLCV_COLUMNS, index=index)
+    frame = pd.DataFrame(rows, columns=OHLCV_COLUMNS, index=index)
+    frame.index.name = "timestamp"
+    return frame
 
 
 # --------------------------------------------------------------------------- #
@@ -251,6 +253,7 @@ def resample_ohlcv(df: pd.DataFrame, timeframe: str) -> pd.DataFrame:
         if name in df.columns:
             agg[name] = "last"
     out = df.resample(timeframe, label="left", closed="left").agg(agg)
+    out.index.name = "timestamp"
     return out.dropna(subset=["open", "high", "low", "close"])
 
 
