@@ -1,0 +1,68 @@
+id: L03
+side: long
+timeframe: 15min
+name_en: UTC opening-range breakout (long)
+name_ar: اختراق نطاق الافتتاح UTC (لونج)
+family: breakout
+
+basis: >-
+  Opening Range Breakout (Toby Crabel / Mark Fisher ACD): the first hour of the
+  session defines a range, and a break of that range with expanding volume tends
+  to run. Crypto adaptation: the "session open" is 00:00 UTC because that is
+  where every exchange and charting platform starts the daily candle, so the
+  opening range is 00:00-01:00 UTC; the breakout is only traded once the range
+  window has closed and only while ADX confirms there is a trend to break into.
+basis_ar: >-
+  استراتيجية اختراق نطاق الافتتاح (كرابل / فيشر): الساعة الأولى من الجلسة تحدد
+  نطاقاً، واختراقه مع تمدد الفوليوم يقود لحركة ممتدة. التعديل للكريبتو: افتتاح
+  "الجلسة" هو 00:00 UTC لأن جميع المنصات تبدأ الشمعة اليومية عنده، فيكون نطاق
+  الافتتاح من 00:00 إلى 01:00 UTC، ولا نتداول الاختراق إلا بعد إغلاق نافذة النطاق
+  ومع تأكيد ADX أن هناك اتجاهاً فعلاً.
+
+session:
+  hours_utc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  days: [0, 1, 2, 3, 4]
+
+entry:
+  all:
+    - {left: close, op: cross_up, right: or0_high, note: first close above the 00-01 UTC range}
+    - {left: vol_z, op: gte, right: 1.0, note: breakout needs a volume expansion}
+    - {left: adx14, op: gte, right: 18}
+    - {left: close, op: gt, right: vwap, note: above the daily volume benchmark}
+    - {left: oi_change_pct, op: gt, right: 0, optional: true, note: rising OI = new money}
+
+exit:
+  any:
+    - {left: close, op: lt, right: or0_high, note: breakout failed back inside the range}
+
+risk:
+  stop_type: swing
+  stop_lookback: 4
+  stop_buffer_atr: 0.25
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.5, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.0
+  time_stop_bars: 20
+  max_leverage: 12
+  risk_pct: 2.5
+
+playbook_en:
+  - "At 01:00 UTC mark the high and low of the 00:00-01:00 UTC hour. That box is your range for the whole day."
+  - "Trigger: the first 15m candle that CLOSES above the range high, with a volume z-score >= 1, ADX >= 18 and price above the daily VWAP."
+  - "Entry: market buy at the open of the next 15m candle. Only one attempt per day - if it fails, the box is done."
+  - "Stop: below the lowest low of the last 4 candles minus 0.25 x ATR (this is usually just inside the range)."
+  - "Targets: 50% at 1R, 50% at 2.5R, breakeven after 1R, trail 2 x ATR."
+  - "Exits: a 15m close back inside the range, or 20 candles (5 hours), whichever comes first."
+  - "Weekdays only. Risk 2.5%, leverage cap 12x."
+
+playbook_ar:
+  - "عند الساعة 01:00 UTC حدد أعلى وأدنى سعر لساعة 00:00-01:00. هذا الصندوق هو نطاقك لليوم كله."
+  - "الإشارة: أول شمعة 15 دقيقة تغلق فوق قمة النطاق، مع فوليوم z-score لا يقل عن 1، وADX لا يقل عن 18، والسعر فوق الفيواب اليومي."
+  - "الدخول: شراء سوق عند فتح الشمعة التالية. محاولة واحدة فقط في اليوم؛ إذا فشلت فالصندوق انتهى."
+  - "الوقف: تحت أدنى قاع في آخر 4 شمعات ناقص 0.25×ATR (غالباً يقع داخل النطاق)."
+  - "الأهداف: 50% عند 1R و50% عند 2.5R، مع نقل الوقف للتعادل بعد 1R وتتبع 2×ATR."
+  - "الخروج: إغلاق 15 دقيقة داخل النطاق مرة أخرى، أو مرور 20 شمعة (5 ساعات)، أيهما أسبق."
+  - "أيام العمل فقط. المخاطرة 2.5% وسقف الرافعة 12x."

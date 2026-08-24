@@ -1,0 +1,65 @@
+id: S06
+side: short
+timeframe: 15min
+name_en: MACD zero-line cross down with ADX confirmation (short)
+name_ar: تقاطع الماكد هبوطاً مع خط الصفر وتأكيد ADX (شورت)
+family: trend-momentum
+
+basis: >-
+  Appel's MACD zero-line cross to the downside - the fast EMA falls below the slow
+  EMA, i.e. the intraday trend has actually changed - filtered by Wilder's ADX so
+  the signal is only taken inside a real trend. Crypto adaptation: only the zero
+  cross is used (signal-line crosses are noise on BTC), -DI must lead +DI, and the
+  position is time-capped because short squeezes on BTC are violent and fast.
+basis_ar: >-
+  تقاطع الماكد مع خط الصفر هبوطاً — المتوسط السريع ينزل تحت البطيء أي أن الاتجاه
+  اليومي تغيّر فعلاً — مع فلترة ADX لضمان وجود اتجاه. التعديل للكريبتو: نستخدم تقاطع
+  الصفر فقط (تقاطعات خط الإشارة ضجيج على البيتكوين)، ويشترط أن يقود -DI على +DI،
+  ونضع وقفاً زمنياً لأن موجات الضغط على الشورت في البيتكوين عنيفة وسريعة.
+
+session:
+  hours_utc: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+entry:
+  all:
+    - {left: macd, op: cross_down, right: 0}
+    - {left: macd_hist, op: lt, right: 0}
+    - {left: adx14, op: gte, right: 20}
+    - {left: di_minus, op: gt, right: di_plus}
+    - {left: close, op: lt, right: ema50}
+    - {left: vol_ratio, op: gte, right: 1.0}
+
+exit:
+  any:
+    - {left: macd, op: cross_up, right: macd_signal}
+
+risk:
+  stop_type: atr
+  stop_atr_mult: 1.5
+  targets:
+    - {r: 1.0, portion: 0.4}
+    - {r: 2.5, portion: 0.6}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.0
+  time_stop_bars: 32
+  max_leverage: 10
+  risk_pct: 2.0
+
+playbook_en:
+  - "Chart: 15m, MACD(12,26,9) and ADX(14), 06:00-21:00 UTC."
+  - "Trigger: the MACD line crosses from above zero to below zero, histogram negative, ADX >= 20, -DI above +DI, price below EMA50, volume at least average."
+  - "Entry: market sell at the open of the next 15m candle."
+  - "Stop: 1.5 x ATR above entry."
+  - "Targets: 40% at 1R, 60% at 2.5R, breakeven after 1R, then a 2 x ATR trail."
+  - "Exits: MACD crossing back above its signal line, or 32 candles (8 hours)."
+  - "Risk 2%, leverage cap 10x."
+
+playbook_ar:
+  - "الشارت: 15 دقيقة مع ماكد (12،26،9) وADX(14)، من 06:00 إلى 21:00 UTC."
+  - "الإشارة: خط الماكد يعبر من فوق الصفر إلى تحته، والهيستوجرام سالب، وADX لا يقل عن 20، و-DI فوق +DI، والسعر تحت متوسط 50، والفوليوم لا يقل عن متوسطه."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية."
+  - "الوقف: 1.5×ATR فوق الدخول."
+  - "الأهداف: 40% عند 1R و60% عند 2.5R، مع تعادل بعد 1R ثم تتبع 2×ATR."
+  - "الخروج: عودة الماكد فوق خط إشارته، أو مرور 32 شمعة (8 ساعات)."
+  - "المخاطرة 2% وسقف الرافعة 10x."

@@ -1,0 +1,75 @@
+id: L01
+side: long
+timeframe: 15min
+name_en: Fibonacci Golden Pocket pullback (long)
+name_ar: ارتداد الجيب الذهبي فيبوناتشي (لونج)
+family: fibonacci
+
+basis: >-
+  Classic Fibonacci retracement trading: after an impulse leg up, price retraces
+  into the 0.618-0.786 "golden pocket" of that leg and continues in the direction
+  of the trend. Crypto adaptation: the swing leg is detected mechanically
+  (3-bar fractal, confirmed 3 bars later - never repainted), the trend filter is
+  the 200 EMA on the 15m plus the 1h EMA200, and invalidation is placed beyond
+  the 0.786 instead of "below the low", because BTC routinely wicks 0.1-0.5%
+  past obvious levels to hunt stops.
+basis_ar: >-
+  تصحيح فيبوناتشي الكلاسيكي: بعد موجة صعود قوية يعود السعر إلى منطقة 0.618-0.786
+  (الجيب الذهبي) من نفس الموجة ثم يكمل مع الاتجاه. التعديل الخاص بالكريبتو: نحدد
+  الموجة آلياً بفراكتال 3 شمعات (يتأكد بعد 3 شمعات ولا يُعاد رسمه)، وفلتر الاتجاه
+  متوسط 200 على 15 دقيقة + متوسط 200 على الساعة، ووقف الخسارة خلف مستوى 0.786
+  وليس تحت القاع مباشرة لأن البيتكوين يخترق المستويات الواضحة بـ 0.1-0.5% لصيد
+  أوامر الوقف ثم يرتد.
+
+session:
+  hours_utc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+entry:
+  all:
+    - {left: fib_dir, op: eq, right: 1, note: last confirmed leg was low -> high}
+    - {left: close, op: gt, right: ema200, note: 15m trend is up}
+    - {left: close, op: gt, right: ema200_htf, note: 1h trend is up}
+    - {left: touched_golden_pocket, op: eq, right: 1, note: this bar traded inside 0.618-0.786}
+    - {left: close, op: gt, right: fib_618, note: and closed back above the 0.618}
+    - {left: rsi14, op: gt, right: 40}
+    - {left: funding_rate_bp, op: lt, right: 8, optional: true, note: skip when longs are crowded}
+  any:
+    - {left: bull_engulf, op: eq, right: 1}
+    - {left: hammer, op: eq, right: 1}
+    - {left: is_bull_bar, op: eq, right: 1}
+
+exit:
+  any:
+    - {left: close, op: cross_down, right: ema50, note: structure lost}
+
+risk:
+  stop_type: level
+  stop_level: fib_786
+  stop_buffer_atr: 0.3
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.0
+  time_stop_bars: 24
+  max_leverage: 10
+  risk_pct: 2.0
+
+playbook_en:
+  - "Context: on the 15m chart price must be above both the 15m EMA200 and the 1h EMA200. If not, this setup does not exist today."
+  - "Draw the Fibonacci from the last confirmed swing low to the last confirmed swing high (the bot uses a 3-bar fractal, so a swing is only valid 3 candles after it printed)."
+  - "Trigger: a 15m candle trades inside 0.618-0.786 AND closes back above the 0.618, with a bullish body / engulfing / hammer."
+  - "Entry: market buy at the OPEN of the next 15m candle (00, 15, 30 or 45 of the hour). Do not chase mid-candle."
+  - "Stop: 0.3 x ATR(14) below the 0.786 level. Take profit: 50% at 1R, 50% at 2R; move the stop to breakeven once 1R is paid, then trail 2 x ATR."
+  - "Time exit: if the trade is not resolved within 24 candles (6 hours), close it at market - a pullback that has not continued has failed."
+  - "Position size: risk 2% of the account. Leverage is whatever makes that risk fit (cap 10x); with an ATR-wide stop this is usually 3-8x."
+
+playbook_ar:
+  - "السياق: على فريم 15 دقيقة يجب أن يكون السعر فوق متوسط 200 على 15 دقيقة وفوق متوسط 200 على الساعة. إذا لم يتحقق هذا فالصفقة غير موجودة اليوم."
+  - "ارسم فيبوناتشي من آخر قاع مؤكد إلى آخر قمة مؤكدة (البوت يستخدم فراكتال 3 شمعات، أي أن القمة/القاع لا تُعتمد إلا بعد 3 شمعات)."
+  - "الإشارة: شمعة 15 دقيقة تدخل منطقة 0.618-0.786 ثم تغلق فوق مستوى 0.618، ويكون جسمها صاعداً أو ابتلاع صاعد أو مطرقة."
+  - "الدخول: شراء بسعر السوق عند فتح الشمعة التالية (الدقيقة 00 أو 15 أو 30 أو 45). لا تدخل في منتصف الشمعة."
+  - "الوقف: 0.3 من ATR(14) تحت مستوى 0.786. الأهداف: 50% عند 1R و50% عند 2R، وانقل الوقف لنقطة الدخول بعد تحقق 1R ثم تتبع بـ 2×ATR."
+  - "الخروج بالوقت: إذا لم تُحسم الصفقة خلال 24 شمعة (6 ساعات) أغلقها بسعر السوق، لأن التصحيح الذي لم يكمل يعتبر فاشلاً."
+  - "حجم الصفقة: مخاطرة 2% من الحساب. الرافعة هي ما يجعل هذه المخاطرة ممكنة (بحد أقصى 10x)، وغالباً تكون 3-8x مع وقف بعرض ATR."

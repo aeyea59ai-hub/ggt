@@ -1,0 +1,68 @@
+id: S03
+side: short
+timeframe: 15min
+name_en: UTC opening-range breakdown (short)
+name_ar: كسر نطاق الافتتاح UTC (شورت)
+family: breakout
+
+basis: >-
+  Opening Range Breakdown - the short side of Crabel/Fisher's ORB. The 00:00-01:00
+  UTC hour defines the day's initial balance and a close below it with volume
+  expansion tends to extend. Crypto adaptation: the 00:00 UTC anchor replaces the
+  equity session open; downside breaks in crypto are faster than upside ones
+  because leveraged longs get liquidated into them, so the second target is set
+  further away (2.5R) and the trailing stop is looser.
+basis_ar: >-
+  كسر نطاق الافتتاح للأسفل — الجانب الهابط من استراتيجية كرابل/فيشر. ساعة 00:00-01:00
+  UTC تحدد التوازن الأولي لليوم، والإغلاق تحتها مع تمدد الفوليوم يميل للامتداد.
+  التعديل للكريبتو: مرجع 00:00 UTC يحل محل افتتاح جلسة الأسهم، والكسر الهابط في
+  العملات الرقمية أسرع من الصاعد لأن تصفية اللونجات تغذيه، لذلك نضع الهدف الثاني
+  أبعد (2.5R) ونجعل الوقف المتحرك أوسع.
+
+session:
+  hours_utc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  days: [0, 1, 2, 3, 4]
+
+entry:
+  all:
+    - {left: close, op: cross_down, right: or0_low, note: first close below the 00-01 UTC range}
+    - {left: vol_z, op: gte, right: 1.0}
+    - {left: adx14, op: gte, right: 18}
+    - {left: close, op: lt, right: vwap}
+    - {left: oi_change_pct, op: gt, right: 0, optional: true, note: rising OI = real breakdown}
+
+exit:
+  any:
+    - {left: close, op: gt, right: or0_low, note: breakdown failed back inside the range}
+
+risk:
+  stop_type: swing
+  stop_lookback: 4
+  stop_buffer_atr: 0.25
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.5, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.0
+  time_stop_bars: 20
+  max_leverage: 12
+  risk_pct: 2.5
+
+playbook_en:
+  - "At 01:00 UTC mark the high and low of the 00:00-01:00 UTC hour."
+  - "Trigger: the first 15m candle that CLOSES below the range low, volume z-score >= 1, ADX >= 18, price below the daily VWAP."
+  - "Entry: market sell at the open of the next 15m candle. One attempt per day."
+  - "Stop: above the highest high of the last 4 candles plus 0.25 x ATR."
+  - "Targets: 50% at 1R, 50% at 2.5R, breakeven after 1R, trail 2 x ATR."
+  - "Exits: a 15m close back inside the range, or 20 candles (5 hours)."
+  - "Weekdays only. Risk 2.5%, leverage cap 12x."
+
+playbook_ar:
+  - "عند 01:00 UTC حدد أعلى وأدنى سعر لساعة 00:00-01:00."
+  - "الإشارة: أول شمعة 15 دقيقة تغلق تحت قاع النطاق، بفوليوم z-score لا يقل عن 1، وADX لا يقل عن 18، والسعر تحت الفيواب اليومي."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية. محاولة واحدة في اليوم."
+  - "الوقف: فوق أعلى قمة لآخر 4 شمعات زائد 0.25×ATR."
+  - "الأهداف: 50% عند 1R و50% عند 2.5R، مع تعادل بعد 1R وتتبع 2×ATR."
+  - "الخروج: إغلاق 15 دقيقة داخل النطاق، أو مرور 20 شمعة (5 ساعات)."
+  - "أيام العمل فقط. المخاطرة 2.5% وسقف الرافعة 12x."

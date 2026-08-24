@@ -1,0 +1,70 @@
+id: S05
+side: short
+timeframe: 15min
+name_en: RSI bearish divergence at the upper Bollinger band (short)
+name_ar: دايفرجنس RSI هابط عند بولنجر العلوي (شورت)
+family: momentum-reversal
+
+basis: >-
+  Bearish momentum divergence (Cardwell / Elder): price makes a higher high while
+  RSI makes a lower high, so the buying force is fading; a touch of the upper
+  Bollinger band adds the 2-sigma statistical extreme. Crypto adaptation: "RSI
+  above 70 = short" is the classic way retail accounts get liquidated in a bull
+  leg - BTC can hold RSI above 70 for days - so overbought alone is not an entry,
+  only a CONFIRMED divergence against a swing high that is already 3 bars old.
+basis_ar: >-
+  دايفرجنس هابط (كاردويل / إلدر): السعر يصنع قمة أعلى بينما RSI يصنع قمة أدنى، أي
+  أن قوة الشراء تتراجع؛ ولمس بولنجر العلوي يضيف الطرف الإحصائي عند انحرافين.
+  التعديل للكريبتو: قاعدة "RSI فوق 70 = بيع" هي الطريقة الكلاسيكية لتصفية حسابات
+  الأفراد في الموجات الصاعدة، فالبيتكوين قد يبقى فوق 70 أياماً؛ لذلك التشبّع الشرائي
+  وحده ليس دخولاً، بل يشترط دايفرجنس مؤكد على قمة عمرها 3 شمعات على الأقل.
+
+session:
+  hours_utc: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+
+entry:
+  all:
+    - {left: rsi_div_bear, op: eq, right: 1, note: confirmed lower RSI high vs higher price high}
+    - {left: bb_upper, op: near_atr, right: 0.8}
+    - {left: rsi14, op: gt, right: 52}
+    - {left: close, op: lt, right: high, note: not closing on the highs}
+    - {left: funding_rate_bp, op: gt, right: 1, optional: true}
+  any:
+    - {left: shooting_star, op: eq, right: 1}
+    - {left: bear_engulf, op: eq, right: 1}
+    - {left: close, op: lt, right: bb_upper}
+
+exit:
+  any:
+    - {left: close, op: cross_down, right: bb_lower}
+    - {left: rsi14, op: lt, right: 30}
+
+risk:
+  stop_type: swing
+  stop_lookback: 5
+  stop_buffer_atr: 0.4
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  time_stop_bars: 20
+  max_leverage: 8
+  risk_pct: 2.0
+
+playbook_en:
+  - "Wait for price to make a new local high at or above the upper Bollinger band (20, 2)."
+  - "The RSI(14) at that high must be LOWER than at the previous swing high while price is HIGHER. The swing is confirmed only 3 candles later."
+  - "Trigger candle: closes off its high, ideally a shooting star or bearish engulfing, RSI still above 52."
+  - "Entry: market sell at the open of the next 15m candle."
+  - "Stop: above the highest high of the last 5 candles plus 0.4 x ATR."
+  - "Targets: 50% at 1R, 50% at 2R. Free exits: a close below the lower band or RSI under 30. Time stop 20 candles."
+  - "Counter-trend short: risk 2%, leverage cap 8x. This is the setup where a squeeze hurts most - never widen the stop."
+
+playbook_ar:
+  - "انتظر أن يصنع السعر قمة جديدة عند أو فوق بولنجر العلوي (20، 2)."
+  - "يجب أن تكون قراءة RSI(14) عند تلك القمة أقل من قراءتها عند القمة السابقة بينما السعر أعلى، والقمة لا تُعتمد إلا بعد 3 شمعات."
+  - "شمعة الإشارة: تغلق بعيداً عن قمتها، ويفضل نجمة ساقطة أو ابتلاع هابط، وRSI ما زال فوق 52."
+  - "الدخول: بيع سوق عند فتح الشمعة التالية."
+  - "الوقف: فوق أعلى قمة لآخر 5 شمعات زائد 0.4×ATR."
+  - "الأهداف: 50% عند 1R و50% عند 2R، وخروج إضافي عند إغلاق تحت بولنجر السفلي أو RSI تحت 30. ووقف زمني 20 شمعة."
+  - "شورت عكس الاتجاه: مخاطرة 2% وسقف رافعة 8x. هذه أكثر صفقة تتأذى من الضغط الصاعد، فلا توسّع الوقف أبداً."

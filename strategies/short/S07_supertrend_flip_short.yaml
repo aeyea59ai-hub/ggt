@@ -1,0 +1,65 @@
+id: S07
+side: short
+timeframe: 5min
+name_en: Supertrend flip down with volume expansion (short)
+name_ar: انقلاب السوبرترند هبوطاً مع تمدد الفوليوم (شورت)
+family: trend-following
+
+basis: >-
+  Supertrend flipping from green to red is a mechanical, non-repainting signal
+  that the ATR band has been broken to the downside. Crypto adaptation: the flip
+  alone is noise on a 5m BTC chart, so it must arrive with >=1.3x average volume
+  and agree with the 1h EMA50; weekends are excluded because thin books produce
+  flips that reverse instantly.
+basis_ar: >-
+  انقلاب السوبرترند من أخضر إلى أحمر إشارة ميكانيكية لا يُعاد رسمها تعني كسر نطاق
+  ATR هبوطاً. التعديل للكريبتو: الانقلاب وحده ضجيج على فريم 5 دقائق، فيشترط أن يأتي
+  مع فوليوم 1.3 ضعف المتوسط وأن يوافق متوسط 50 على الساعة، ونستبعد نهاية الأسبوع
+  لأن ضعف السيولة يولّد انقلابات ترتد فوراً.
+
+session:
+  hours_utc: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+entry:
+  all:
+    - {left: st_dir, op: cross_down, right: 0, note: Supertrend flips bearish}
+    - {left: vol_ratio, op: gte, right: 1.3}
+    - {left: close, op: lt, right: ema50_htf}
+    - {left: rsi14, op: lt, right: 50}
+  none:
+    - {left: is_weekend, op: eq, right: 1}
+
+exit:
+  any:
+    - {left: st_dir, op: cross_up, right: 0}
+
+risk:
+  stop_type: atr
+  stop_atr_mult: 1.2
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.0
+  time_stop_bars: 48
+  max_leverage: 15
+  risk_pct: 2.0
+
+playbook_en:
+  - "Chart: 5m with Supertrend(10,3), 06:00-21:00 UTC, weekdays only."
+  - "Trigger: the Supertrend line flips above price (green to red) on a candle with volume >= 1.3x the 20-bar average, price below the 1h EMA50, RSI below 50."
+  - "Entry: market sell at the open of the next 5m candle."
+  - "Stop: 1.2 x ATR above entry (just above the Supertrend line)."
+  - "Targets: 50% at 1R, 50% at 2R, breakeven after 1R, then trail 2 x ATR."
+  - "Exit immediately on a flip back to green, or after 48 candles (4 hours)."
+  - "Risk 2%, leverage cap 15x."
+
+playbook_ar:
+  - "الشارت: 5 دقائق مع سوبرترند (10،3)، من 06:00 إلى 21:00 UTC وأيام العمل فقط."
+  - "الإشارة: انقلاب خط السوبرترند إلى أعلى السعر (أخضر إلى أحمر) على شمعة فوليومها 1.3 ضعف المتوسط، والسعر تحت متوسط 50 على الساعة، وRSI تحت 50."
+  - "الدخول: بيع سوق عند فتح شمعة الـ5 دقائق التالية."
+  - "الوقف: 1.2×ATR فوق الدخول (فوق خط السوبرترند مباشرة)."
+  - "الأهداف: 50% عند 1R و50% عند 2R، ثم تعادل وتتبع 2×ATR."
+  - "اخرج فوراً عند انقلاب السوبرترند للأخضر، أو بعد 48 شمعة (4 ساعات)."
+  - "المخاطرة 2% وسقف الرافعة 15x."

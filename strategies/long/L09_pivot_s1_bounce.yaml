@@ -1,0 +1,67 @@
+id: L09
+side: long
+timeframe: 15min
+name_en: Pivot S1 bounce with higher-timeframe trend (long)
+name_ar: ارتداد من دعم البيفوت S1 مع اتجاه الفريم الأكبر (لونج)
+family: pivot-levels
+
+basis: >-
+  Floor-trader pivot points: P = (H+L+C)/3 of the previous session, S1 = 2P - H.
+  S1 is the first statistically significant support of the day and is used as a
+  bounce level when the higher-timeframe trend is up. Crypto adaptation: the
+  "previous session" is the previous 00:00-24:00 UTC day (there is no exchange
+  close), and price must actually TRADE at S1 and close back above it - in a 24/7
+  market levels are pierced far more often than they are respected exactly.
+basis_ar: >-
+  نقاط البيفوت الكلاسيكية: P = (أعلى+أدنى+إغلاق)/3 لليوم السابق، وS1 = 2P - أعلى.
+  مستوى S1 هو أول دعم إحصائي مهم في اليوم ويُستخدم للارتداد عندما يكون اتجاه الفريم
+  الأكبر صاعداً. التعديل للكريبتو: "اليوم السابق" هو يوم UTC كامل من 00:00 إلى 24:00
+  (لا يوجد إغلاق منصة)، ويشترط أن يلمس السعر مستوى S1 فعلياً ويغلق فوقه، لأن السوق
+  المفتوح 24/7 يخترق المستويات أكثر مما يحترمها بدقة.
+
+session:
+  hours_utc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+entry:
+  all:
+    - {left: pivot_s1, op: touch, note: the bar's range covers S1}
+    - {left: close, op: gt, right: pivot_s1, note: closed back above it}
+    - {left: close, op: gt, right: ema50_htf, note: 1h trend still up}
+    - {left: rsi14, op: between, right: [30, 60]}
+    - {left: lower_wick_ratio, op: gte, right: 0.25}
+  none:
+    - {left: close, op: lt, right: pivot_s2, note: S1 already failed}
+
+exit:
+  any:
+    - {left: close, op: cross_up, right: pivot_p, note: mean reversion to the pivot done}
+
+risk:
+  stop_type: swing
+  stop_lookback: 4
+  stop_buffer_atr: 0.3
+  targets:
+    - {r: 1.0, portion: 0.5}
+    - {r: 2.0, portion: 0.5}
+  breakeven_at_r: 1.0
+  time_stop_bars: 20
+  max_leverage: 10
+  risk_pct: 2.0
+
+playbook_en:
+  - "At 00:00 UTC compute the pivots from yesterday's H/L/C: P = (H+L+C)/3, S1 = 2P - H, S2 = P - (H-L). Draw S1 and P on the chart."
+  - "Context: price must still be above the 1h EMA50 - S1 bounces in a downtrend are how accounts die."
+  - "Trigger: a 15m candle whose range touches S1 but which closes above S1, with a lower wick >= 25% of the range and RSI between 30 and 60."
+  - "Entry: market buy at the open of the next 15m candle."
+  - "Stop: below the low of the last 4 candles minus 0.3 x ATR."
+  - "Targets: 50% at 1R, 50% at 2R; the natural target is the pivot P itself - the trade auto-closes on a close above P."
+  - "Skip the setup entirely if price is already below S2. Time stop 20 candles. Risk 2%, leverage cap 10x."
+
+playbook_ar:
+  - "عند 00:00 UTC احسب البيفوت من قمة/قاع/إغلاق الأمس: P = (أعلى+أدنى+إغلاق)/3، وS1 = 2P - أعلى، وS2 = P - (أعلى-أدنى). ارسم S1 وP على الشارت."
+  - "السياق: يجب أن يبقى السعر فوق متوسط 50 على الساعة — الارتداد من S1 في اتجاه هابط هو سبب تصفية الحسابات."
+  - "الإشارة: شمعة 15 دقيقة يلامس مداها مستوى S1 لكنها تغلق فوقه، بذيل سفلي لا يقل عن 25% من المدى، وRSI بين 30 و60."
+  - "الدخول: شراء سوق عند فتح الشمعة التالية."
+  - "الوقف: تحت أدنى قاع لآخر 4 شمعات ناقص 0.3×ATR."
+  - "الأهداف: 50% عند 1R و50% عند 2R، والهدف الطبيعي هو مستوى P نفسه، والصفقة تُغلق آلياً عند الإغلاق فوقه."
+  - "تجاهل الإعداد تماماً إذا كان السعر أصلاً تحت S2. وقف زمني 20 شمعة. المخاطرة 2% وسقف الرافعة 10x."

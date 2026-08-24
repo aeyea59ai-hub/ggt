@@ -1,0 +1,72 @@
+id: L04
+side: long
+timeframe: 15min
+name_en: Previous-day low liquidity sweep and reclaim (long)
+name_ar: صيد السيولة تحت قاع الأمس ثم الاستعادة (لونج)
+family: liquidity
+
+basis: >-
+  Stop-hunt / liquidity-sweep reversal (Wyckoff spring, "turtle soup" in Linda
+  Raschke's Street Smarts). Resting stop-loss and liquidation orders pile up just
+  under the obvious previous-day low; price is pushed through them, the orders are
+  filled, and price snaps back. Crypto adaptation: this is far more frequent than
+  in equities because leverage clusters are public (liquidation heatmaps) and the
+  market is 24/7 - so the level to sweep is the previous UTC day low, and the
+  entry requires a close back ABOVE the level in the same candle, not just a wick.
+basis_ar: >-
+  انعكاس بعد صيد السيولة (نابض وايكوف / turtle soup عند ليندا راشكي). أوامر الوقف
+  والتصفيات تتجمع تحت قاع الأمس الواضح، فيُدفع السعر تحته لتُنفَّذ تلك الأوامر ثم
+  يرتد بسرعة. التعديل للكريبتو: هذا يحدث أكثر بكثير من الأسهم لأن تجمعات الرافعة
+  معروفة للجميع (خرائط التصفية) والسوق 24/7؛ لذلك المستوى المستهدف هو قاع اليوم
+  السابق بتوقيت UTC، ويشترط إغلاق الشمعة فوق المستوى وليس مجرد ذيل.
+
+session:
+  hours_utc: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+
+entry:
+  all:
+    - {left: sweep_pdl, op: eq, right: 1, note: "wick below the prior day low then close above it"}
+    - {left: close, op: gt, right: prev_day_low}
+    - {left: lower_wick_ratio, op: gte, right: 0.3, note: rejection wick}
+    - {left: rsi14, op: gt, right: 25}
+    - {left: funding_rate_bp, op: lt, right: 0, optional: true, note: shorts crowded = better fuel}
+  any:
+    - {left: hammer, op: eq, right: 1}
+    - {left: bull_engulf, op: eq, right: 1}
+    - {left: is_bull_bar, op: eq, right: 1}
+
+exit:
+  any:
+    - {left: close, op: lt, right: prev_day_low, note: the sweep was a real breakdown}
+
+risk:
+  stop_type: swing
+  stop_lookback: 3
+  stop_buffer_atr: 0.35
+  targets:
+    - {r: 1.0, portion: 0.4}
+    - {r: 2.0, portion: 0.6}
+  breakeven_at_r: 1.0
+  trail_atr_mult: 2.0
+  trail_activate_r: 1.5
+  time_stop_bars: 16
+  max_leverage: 12
+  risk_pct: 2.5
+
+playbook_en:
+  - "Every day at 00:00 UTC write down yesterday's low. That single number is the whole setup."
+  - "Trigger: a 15m candle wicks BELOW yesterday's low but CLOSES back above it, with a lower wick at least 30% of the candle range."
+  - "Entry: market buy at the open of the next 15m candle."
+  - "Stop: below the low of the last 3 candles minus 0.35 x ATR - i.e. below the sweep wick, not at it."
+  - "Targets: 40% at 1R, 60% at 2R (the natural magnet is the day's VWAP, then yesterday's high)."
+  - "Invalidation: any 15m close back below yesterday's low - the level really did break. Time stop 16 candles (4 hours)."
+  - "This setup fires at any hour, including weekends, because liquidations do not sleep. Risk 2.5%, leverage cap 12x."
+
+playbook_ar:
+  - "كل يوم عند 00:00 UTC سجّل قاع الأمس. هذا الرقم وحده هو الاستراتيجية."
+  - "الإشارة: شمعة 15 دقيقة تنزل بذيلها تحت قاع الأمس لكنها تغلق فوقه، وذيلها السفلي لا يقل عن 30% من مدى الشمعة."
+  - "الدخول: شراء سوق عند فتح الشمعة التالية."
+  - "الوقف: تحت أدنى قاع لآخر 3 شمعات ناقص 0.35×ATR، أي تحت ذيل الصيد وليس عنده."
+  - "الأهداف: 40% عند 1R و60% عند 2R (الهدف الطبيعي هو فيواب اليوم ثم قمة الأمس)."
+  - "الإلغاء: أي إغلاق 15 دقيقة تحت قاع الأمس يعني أن الكسر حقيقي. ووقف زمني 16 شمعة (4 ساعات)."
+  - "هذه الصفقة تعمل في أي ساعة وحتى في نهاية الأسبوع لأن التصفيات لا تنام. المخاطرة 2.5% وسقف الرافعة 12x."
