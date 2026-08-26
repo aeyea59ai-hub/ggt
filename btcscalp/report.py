@@ -145,13 +145,65 @@ def build_report(
     (out / "report_en.md").write_text(english, "utf-8")
     (out / "report_ar.md").write_text(arabic, "utf-8")
 
+    excel_path = write_excel(stats, trades, curve, daily, out / "report.xlsx")
+
     return {
         "summary": str(out / "summary.json"),
         "trades": str(out / "trades.csv"),
         "report_en": str(out / "report_en.md"),
         "report_ar": str(out / "report_ar.md"),
         "equity": str(out / "equity_portfolio.csv"),
+        "excel": str(excel_path),
     }
+
+
+def write_excel(
+    stats: list[dict],
+    trades: pd.DataFrame,
+    equity_curve: pd.Series,
+    daily_pnl: pd.DataFrame,
+    path: str | Path,
+) -> Path:
+    """Write a multi-sheet Excel workbook with the backtest results.
+
+    Sheets
+    ------
+    Summary     – one row per strategy with all key metrics
+    Trades      – full trade log
+    Equity      – portfolio equity curve (one row per bar)
+    Daily PnL   – aggregated daily P&L across all strategies
+    """
+    try:
+        import openpyxl  # noqa: F401 – triggers ImportError if not installed
+    except ImportError as exc:  # pragma: no cover
+        raise ImportError(
+            "openpyxl is required for Excel export. Install it with: pip install openpyxl>=3.1"
+        ) from exc
+
+    path = Path(path)
+
+    summary_df = pd.DataFrame(stats)
+    if not summary_df.empty:
+        cols_order = [
+            "strategy", "side", "trades", "wins", "win_rate",
+            "avg_r", "net_pnl", "gross_pnl", "fees_paid",
+            "max_dd_pct", "sharpe",
+        ]
+        present = [c for c in cols_order if c in summary_df.columns]
+        extra = [c for c in summary_df.columns if c not in cols_order]
+        summary_df = summary_df[present + extra]
+
+    with pd.ExcelWriter(path, engine="openpyxl") as writer:
+        summary_df.to_excel(writer, sheet_name="Summary", index=False)
+        trades.to_excel(writer, sheet_name="Trades", index=False)
+        if not equity_curve.empty:
+            equity_curve.rename("equity").reset_index().rename(
+                columns={"index": "time"}
+            ).to_excel(writer, sheet_name="Equity", index=False)
+        if not daily_pnl.empty:
+            daily_pnl.reset_index().to_excel(writer, sheet_name="Daily PnL", index=False)
+
+    return path
 
 
 def _render(
