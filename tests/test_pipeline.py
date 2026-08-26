@@ -13,7 +13,7 @@ from btcscalp.data import fingerprint, load_csv, resample_ohlcv, save_csv, synth
 from btcscalp.engine import ExecConfig
 from btcscalp.features import build_features
 from btcscalp.metrics import portfolio_curve, summarize
-from btcscalp.report import _json_safe, build_report
+from btcscalp.report import _json_safe, build_report, write_excel
 from btcscalp.runner import higher_timeframe, load_dataset, normalise_timeframe, run_all
 from btcscalp.spec import StrategySpec
 
@@ -176,3 +176,79 @@ def test_summary_json_has_no_infinity(tmp_path):
     assert back["d"] == [1.0, None]
     assert back["e"] == {"f": None, "g": 2}
     assert back["h"] == "text" and back["i"] is None
+
+
+def test_write_excel_produces_expected_sheets(tmp_path):
+    dataset = load_dataset(source="synthetic", start="2026-02-01", end="2026-02-20", seed=77)
+    specs = [
+        StrategySpec.from_obj(
+            {
+                "id": "L98",
+                "side": "long",
+                "timeframe": "15min",
+                "name_en": "excel test",
+                "name_ar": "اختبار إكسيل",
+                "entry": {"all": [{"left": "close", "op": "cross_up", "right": "ema21"}]},
+                "exit": {"any": [{"left": "close", "op": "cross_down", "right": "ema9"}]},
+                "risk": {
+                    "stop_type": "atr",
+                    "stop_atr_mult": 1.5,
+                    "targets": [{"r": 1.0, "portion": 1.0}],
+                    "time_stop_bars": 16,
+                    "max_leverage": 10,
+                    "risk_pct": 1.0,
+                },
+            }
+        )
+    ]
+    config = ExecConfig(initial_equity=1000.0)
+    results = run_all(specs, dataset, config=config, trade_start="2026-02-05")
+
+    stats = [summarize(r, config.initial_equity) for r in results]
+    trade_frames = [r.trades_frame for r in results if not r.trades_frame.empty]
+    trades = pd.concat(trade_frames) if trade_frames else pd.DataFrame()
+    curve = portfolio_curve(results, config.initial_equity)
+
+    from btcscalp.report import _daily_pnl
+    daily = _daily_pnl(trades) if not trades.empty else pd.DataFrame()
+
+    excel_path = write_excel(stats, trades, curve, daily, tmp_path / "report.xlsx")
+    assert excel_path.exists()
+
+    import openpyxl
+    wb = openpyxl.load_workbook(excel_path)
+    assert "Summary" in wb.sheetnames
+    assert "Trades" in wb.sheetnames
+    assert "Equity" in wb.sheetnames
+    assert "Daily PnL" in wb.sheetnames
+
+
+def test_build_report_includes_excel_key(tmp_path):
+    dataset = load_dataset(source="synthetic", start="2026-02-01", end="2026-02-10", seed=55)
+    specs = [
+        StrategySpec.from_obj(
+            {
+                "id": "L97",
+                "side": "long",
+                "timeframe": "15min",
+                "name_en": "xls key test",
+                "name_ar": "مفتاح إكسيل",
+                "entry": {"all": [{"left": "close", "op": "cross_up", "right": "ema21"}]},
+                "exit": {"any": [{"left": "close", "op": "cross_down", "right": "ema9"}]},
+                "risk": {
+                    "stop_type": "atr",
+                    "stop_atr_mult": 1.5,
+                    "targets": [{"r": 1.0, "portion": 1.0}],
+                    "time_stop_bars": 16,
+                    "max_leverage": 10,
+                    "risk_pct": 1.0,
+                },
+            }
+        )
+    ]
+    config = ExecConfig(initial_equity=1000.0)
+    results = run_all(specs, dataset, config=config, trade_start="2026-02-03")
+    paths = build_report(specs, results, dataset, config, out_dir=tmp_path, label="t")
+    assert "excel" in paths
+    from pathlib import Path
+    assert Path(paths["excel"]).exists()
