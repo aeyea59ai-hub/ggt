@@ -173,13 +173,6 @@ def write_excel(
     Equity      – portfolio equity curve (one row per bar)
     Daily PnL   – aggregated daily P&L across all strategies
     """
-    try:
-        import openpyxl  # noqa: F401 – triggers ImportError if not installed
-    except ImportError as exc:  # pragma: no cover
-        raise ImportError(
-            "openpyxl is required for Excel export. Install it with: pip install openpyxl>=3.1"
-        ) from exc
-
     path = Path(path)
 
     summary_df = pd.DataFrame(stats)

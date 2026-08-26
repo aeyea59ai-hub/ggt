@@ -220,6 +220,7 @@ def test_write_excel_produces_expected_sheets(tmp_path):
     assert "Summary" in wb.sheetnames
     assert "Trades" in wb.sheetnames
     assert "Equity" in wb.sheetnames
+    assert "Daily PnL" in wb.sheetnames
 
 
 def test_build_report_includes_excel_key(tmp_path):
