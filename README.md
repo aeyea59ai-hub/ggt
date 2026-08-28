@@ -20,14 +20,17 @@
 | `docs/CRYPTO_EDGE_AR.md` | ما يختلف في العملات الرقمية عن الأسهم/الفوركس، وأشياء لم تنتبه لها |
 | `docs/RISK_AR.md` | إدارة رأس المال الصغير مع الرافعة — أرقام حقيقية لا شعارات |
 | `reports/august-2026/` | **اختبار أغسطس 2026 قبل أي تعديل** على الاستراتيجيات |
-| `tests/` | 52 اختباراً تتحقق من صحة الحسابات وعدم النظر للمستقبل |
+| `FINAL_STRATEGY_AUDIT.md` | **التدقيق النهائي**: أخطاء كل استراتيجية، خطة التصحيح، وخطة الاختبار الحقيقية |
+| `reports/audit/` | تدقيق محسوب آلياً لكل استراتيجية (بنية، مخاطر، تكلفة، انتقائية القواعد) |
+| `tests/` | 72 اختباراً تتحقق من صحة الحسابات وعدم النظر للمستقبل |
 
 ### ابدأ من هنا
 
 1. **`docs/STRATEGIES_AR.md`** — الاستراتيجيات العشرون بشكل «إذا صار كذا، ادخل، اخرج كذا».
-2. **`reports/august-2026/report_ar.md`** — نتيجة الاختبار كما طلبت، **قبل** أي تحسين.
-3. **`docs/RISK_AR.md`** — قبل أن ترفع الرافعة.
-4. **`docs/CRYPTO_EDGE_AR.md`** — التكاليف والتمويل والتصفية والجلسات.
+2. **`FINAL_STRATEGY_AUDIT.md`** — **اقرأه قبل أي شيء آخر**: لا توجد نتائج حقيقية بعد، وهذه هي الأخطاء.
+3. **`reports/august-2026/report_ar.md`** — نتيجة الاختبار كما طلبت، **قبل** أي تحسين.
+4. **`docs/RISK_AR.md`** — قبل أن ترفع الرافعة.
+5. **`docs/CRYPTO_EDGE_AR.md`** — التكاليف والتمويل والتصفية والجلسات.
 
 ### التشغيل
 
@@ -36,8 +39,9 @@ pip install -r requirements.txt
 
 python -m btcscalp list          # عرض الاستراتيجيات العشرين
 python -m btcscalp validate      # التحقق من أن كل قاعدة تشير لخاصية موجودة
+python -m btcscalp audit         # تدقيق العشرين: بنية، مخاطر، تكلفة، انتقائية
 python -m btcscalp docs          # إعادة توليد كتالوج الاستراتيجيات
-python -m pytest tests/ -q       # 52 اختباراً
+python -m pytest tests/ -q       # 72 اختباراً
 ```
 
 ### ⚠️ تنبيه مهم عن بيانات التقرير
@@ -53,6 +57,10 @@ python -m btcscalp fetch --symbol BTCUSDT --interval 5m \
 python -m btcscalp backtest --csv data/btc_5m.csv \
   --trade-start 2026-08-01 --equity 1000 --out reports/august-2026-real
 ```
+
+**لم تُختبر أي استراتيجية هنا على بيانات سوق حقيقية، ولا واحدة جاهزة لرأس مال حقيقي.**
+اقرأ [`FINAL_STRATEGY_AUDIT.md`](FINAL_STRATEGY_AUDIT.md) أولاً: يسرد أخطاء كل مجموعة قواعد من
+العشرين، والتصحيحات المطلوبة، والأوامر الدقيقة لتشغيل الاختبار الحقيقي على عقود Binance الآجلة.
 
 ### خلاصة اختبار أغسطس (بيانات محاكاة، بدون تعديل)
 
@@ -86,7 +94,9 @@ python -m btcscalp backtest --csv data/btc_5m.csv \
 | `docs/CRYPTO_EDGE_EN.md` | What crypto does differently, and the edges most traders miss |
 | `docs/RISK_EN.md` | Small-capital / high-leverage risk maths |
 | `reports/august-2026/` | **The August 2026 test, run before any tuning** |
-| `tests/` | 52 tests covering indicator maths, causality and execution mechanics |
+| `FINAL_STRATEGY_AUDIT.md` | **The audit**: every defect found per strategy, the correction plan, and the exact test plan for real Binance data |
+| `reports/audit/` | Machine-generated audit of all 20 specs (structure, risk, cost hurdle, rule selectivity) |
+| `tests/` | 72 tests covering indicator maths, causality and execution mechanics |
 
 ### Design principles
 
@@ -107,6 +117,7 @@ python -m btcscalp backtest --csv data/btc_5m.csv \
 pip install -r requirements.txt
 python -m btcscalp list
 python -m btcscalp validate
+python -m btcscalp audit
 python -m btcscalp backtest --seed 314 --start 2026-07-15 --end 2026-08-22 \
        --trade-start 2026-08-01 --equity 1000 --out reports/august-2026
 python -m pytest tests/ -q
@@ -117,6 +128,11 @@ python -m pytest tests/ -q
 All exchange APIs are **blocked inside this sandbox**, so the committed August report uses a
 **deterministic simulated tape, not real BTC history**. It demonstrates engine behaviour and
 strategy mechanics only. Reproduce with real klines using the `fetch` command shown above.
+
+**No strategy here has been tested on real market data, and none is ready for capital.**
+Read [`FINAL_STRATEGY_AUDIT.md`](FINAL_STRATEGY_AUDIT.md) first: it lists the defects found in
+each of the twenty rule sets, the corrections they need, and the exact commands to run the real
+Binance USDⓈ-M Futures backtest once the data is reachable.
 
 ### Headline result (simulated tape, untuned)
 
