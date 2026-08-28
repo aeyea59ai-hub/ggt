@@ -21,7 +21,7 @@ python -m btcscalp backtest --csv data/BTCUSDT-5m.csv --start 2026-07-15 --end 2
 | last bar | 2026-08-21 23:55:00 |
 | high / low | 63,325.14 / 51,511.08 |
 | trading window | 2026-08-01 → 2026-08-22 |
-| dataset fingerprint | d03ea5ba7cdbfe2d |
+| dataset fingerprint | 5a649dbe81210c6d |
 
 ## 2. Account and cost model
 
@@ -73,6 +73,33 @@ python -m btcscalp backtest --csv data/BTCUSDT-5m.csv --start 2026-07-15 --end 2
 | 18 | `S07` Supertrend flip down with volume expansion (short) | short | 5min | 7 | 28.6 | -0.76 | -103.31 | -10.33 | -12.49 | 0.31 | 0 |
 | 19 | `L07` Supertrend flip with volume expansion (long) | long | 5min | 8 | 25.0 | -0.97 | -145.94 | -14.59 | -16.66 | 0.12 | 0 |
 | 20 | `S04` Previous-day high sweep and rejection - bull trap (short) | short | 15min | 14 | 28.6 | -0.64 | -202.69 | -20.27 | -22.64 | 0.12 | 0 |
+
+### 4.1 Signal ledger (why a signal did not become a trade)
+
+*raw* = rule conditions true anywhere in the dataset (warm-up window included); *eligible* = inside the strategy's own session and the trading window. Every eligible signal that did not become a trade is booked under the reason it was dropped, so eligible = executed + rejected exactly.
+
+| strategy | raw | eligible | executed | rejected | reasons |
+|---|---|---|---|---|---|
+| `L01` | 38 | 21 | 18 | 3 | position_open:3 |
+| `L02` | 33 | 6 | 6 | 0 | - |
+| `L03` | 10 | 4 | 4 | 0 | - |
+| `L04` | 22 | 8 | 7 | 1 | position_open:1 |
+| `L05` | 18 | 12 | 9 | 3 | position_open:3 |
+| `L06` | 8 | 5 | 5 | 0 | - |
+| `L07` | 29 | 8 | 8 | 0 | - |
+| `L08` | 3 | 0 | 0 | 0 | - |
+| `L09` | 1 | 0 | 0 | 0 | - |
+| `L10` | 9 | 4 | 2 | 2 | position_open:2 |
+| `S01` | 43 | 20 | 16 | 4 | position_open:4 |
+| `S02` | 29 | 6 | 6 | 0 | - |
+| `S03` | 10 | 7 | 7 | 0 | - |
+| `S04` | 19 | 16 | 14 | 2 | position_open:2 |
+| `S05` | 7 | 0 | 0 | 0 | - |
+| `S06` | 9 | 7 | 7 | 0 | - |
+| `S07` | 24 | 8 | 7 | 1 | daily_loss_limit:1 |
+| `S08` | 5 | 2 | 2 | 0 | - |
+| `S09` | 0 | 0 | 0 | 0 | - |
+| `S10` | 10 | 3 | 3 | 0 | - |
 
 ## 5. Cost drag (the number scalpers ignore)
 

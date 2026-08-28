@@ -281,6 +281,54 @@ def test_short_side_mirrors_the_long_side():
     assert trade["stop_price"] > trade["entry_price"]
 
 
+def test_mfe_and_mae_are_measured_in_the_trade_direction_for_shorts():
+    # short from 99_800 (ATR 100 -> 1R = 100): the high 99_880 is 0.8R against the
+    # trade, the low 99_540 is 2.6R in its favour.  Reading those two the wrong way
+    # round makes every short look like it never went into profit.
+    frame = tape(
+        [100_000, 99_900, 99_800, 99_850, 99_550, 99_500],
+        highs=[100_050, 99_950, 99_850, 99_880, 99_860, 99_600],
+        lows=[99_950, 99_850, 99_750, 99_800, 99_540, 99_480],
+    )
+    feats = features_from(frame, signal_at=2)
+    trade = backtest_strategy(spec_from(side="short"), feats, frame, config=FREE).trades[0]
+    assert trade["entry_price"] == pytest.approx(99_800)
+    assert trade["mfe_r"] == pytest.approx(2.6, abs=1e-3)
+    assert trade["mae_r"] == pytest.approx(-0.8, abs=1e-3)
+    assert trade["mfe_r"] >= trade["r_multiple"] > 0 > trade["mae_r"]
+
+
+def test_the_signal_ledger_accounts_for_every_eligible_signal():
+    frame = tape([100_000 + 20 * i for i in range(20)])
+    feats = features_from(frame, atr=200.0, signal_at=2)
+    feats["go"] = 1.0  # a signal on every single bar
+    spec = spec_from(
+        risk={
+            "stop_type": "atr",
+            "stop_atr_mult": 1.0,
+            "targets": [{"r": 2.0, "portion": 1.0}],
+            "time_stop_bars": 3,
+            "max_leverage": 10,
+            "risk_pct": 1.0,
+        }
+    )
+    result = backtest_strategy(spec, feats, frame, config=FREE)
+    assert result.signals == len(feats)
+    # nothing may silently disappear: eligible == executed + rejected
+    assert result.signals == len(result.trades) + sum(result.rejected.values())
+    assert result.rejected["warmup"] == 1  # bar 0 is inside the warm-up
+    assert result.rejected["position_open"] > 0  # signals that fired mid-trade
+
+
+def test_a_signal_on_the_last_bar_has_no_next_open_to_fill_at():
+    frame = tape([100_000, 100_100, 100_200, 100_300])
+    feats = features_from(frame, signal_at=3)
+    result = backtest_strategy(spec_from(), feats, frame, config=FREE)
+    assert result.trades == []
+    assert result.signals == 1
+    assert result.rejected["no_execution_bar"] == 1
+
+
 def test_costs_are_always_charged_on_a_realistic_config():
     frame = tape([100_000 + 20 * i for i in range(30)])
     feats = features_from(frame, atr=200.0, signal_at=2)

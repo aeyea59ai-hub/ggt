@@ -297,6 +297,40 @@ def _render(
     text.append(_table(headers, rows))
     text.append("")
 
+    text.append("### " + ("4.1 دفتر الإشارات (لماذا لم تتحول كل إشارة إلى صفقة)" if ar else "4.1 Signal ledger (why a signal did not become a trade)"))
+    text.append("")
+    text.append(
+        "«خام» = تحقق شروط القاعدة في أي مكان من البيانات (بما فيها فترة التسخين). "
+        "«مؤهلة» = داخل جلسة الاستراتيجية ونافذة التداول. والفرق بين المؤهلة والمنفذة "
+        "مُفصَّل بسببه، فلا تختفي أي إشارة بصمت."
+        if ar
+        else "*raw* = rule conditions true anywhere in the dataset (warm-up window included); "
+        "*eligible* = inside the strategy's own session and the trading window. Every eligible "
+        "signal that did not become a trade is booked under the reason it was dropped, so "
+        "eligible = executed + rejected exactly."
+    )
+    text.append("")
+    headers = (
+        ["الاستراتيجية", "خام", "مؤهلة", "منفذة", "مرفوضة", "الأسباب"]
+        if ar
+        else ["strategy", "raw", "eligible", "executed", "rejected", "reasons"]
+    )
+    rows = []
+    for s in sorted(stats, key=lambda x: x["strategy"]):
+        reasons = s.get("rejected_by_reason") or {}
+        rows.append(
+            [
+                f"`{s['strategy']}`",
+                s.get("raw_signals", 0),
+                s["signals"],
+                s["trades"],
+                s.get("rejected_signals", 0),
+                ", ".join(f"{k}:{v}" for k, v in reasons.items()) or "-",
+            ]
+        )
+    text.append(_table(headers, rows))
+    text.append("")
+
     traded = [s for s in stats if s["trades"] > 0]
     if traded:
         text.append("## " + ("5. تكلفة التداول (أهم رقم للمضارب)" if ar else "5. Cost drag (the number scalpers ignore)"))

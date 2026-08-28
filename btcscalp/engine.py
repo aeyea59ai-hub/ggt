@@ -18,6 +18,7 @@ strategy is worse than useless):
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -49,18 +50,32 @@ class ExecConfig:
 
 @dataclass
 class BacktestResult:
+    """Trades plus the full signal ledger: raw -> eligible -> rejected -> executed.
+
+    ``signals`` counts the *eligible* signals (rule conditions true inside the
+    strategy's own session and the requested trading window).  Every eligible
+    signal that did not become a trade is booked in ``rejected`` under the reason
+    it was dropped, so ``signals == len(trades) + sum(rejected.values())`` always
+    holds and no signal can quietly disappear.
+    """
+
     strategy_id: str
     side: str
     timeframe: str
     trades: list[dict] = field(default_factory=list)
     equity_curve: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
     signals: int = 0
+    raw_signals: int = 0
     skipped_filters: set[str] = field(default_factory=set)
-    blocked_by_daily_loss: int = 0
+    rejected: Counter = field(default_factory=Counter)
 
     @property
     def trades_frame(self) -> pd.DataFrame:
         return pd.DataFrame(self.trades)
+
+    @property
+    def blocked_by_daily_loss(self) -> int:
+        return int(self.rejected["daily_loss_limit"])
 
 
 def _tf_bar_bounds(base_index: pd.DatetimeIndex, tf_index: pd.DatetimeIndex) -> np.ndarray:
@@ -129,6 +144,7 @@ def backtest_strategy(
     tradable = entries & session_ok
     if trade_start is not None:
         tradable &= features.index >= trade_start
+    result.raw_signals = int(entries.sum())
     result.signals = int(tradable.sum())
 
     bounds = _tf_bar_bounds(base.index, features.index)
@@ -159,7 +175,9 @@ def backtest_strategy(
     day_pnl: dict[pd.Timestamp, float] = {}
 
     i = max(config.warmup_bars, 1)
-    while i < n_tf - 1:
+    # signals inside the indicator warm-up window were never actionable
+    result.rejected["warmup"] += int(tradable_a[:i].sum())
+    while i < n_tf:
         if not tradable_a[i]:
             i += 1
             continue
@@ -169,14 +187,17 @@ def backtest_strategy(
         if config.max_daily_loss_pct > 0:
             loss_limit = -abs(config.max_daily_loss_pct) / 100.0 * day_start_equity[day]
             if day_pnl.get(day, 0.0) <= loss_limit:
-                result.blocked_by_daily_loss += 1
+                result.rejected["daily_loss_limit"] += 1
                 i += 1
                 continue
 
         entry_bar = i + 1
+        if entry_bar >= n_tf or int(bounds[entry_bar, 0]) >= n_base:
+            # the signal closed on the last bar: there is no next open to fill at
+            result.rejected["no_execution_bar"] += 1
+            i += 1
+            continue
         b_entry = int(bounds[entry_bar, 0])
-        if b_entry >= n_base:
-            break
         raw_entry = base_open[b_entry]
         entry_slip = _slippage_at(base_index[b_entry], config)
         entry_price = (
@@ -186,6 +207,7 @@ def backtest_strategy(
         stop = _initial_stop(spec, features, i, entry_price)
         stop_distance = (entry_price - stop) * direction
         if not np.isfinite(stop_distance) or stop_distance <= 0:
+            result.rejected["invalid_stop"] += 1
             i += 1
             continue
 
@@ -198,6 +220,7 @@ def backtest_strategy(
             qty = max_notional / entry_price
             notional = qty * entry_price
         if notional < config.min_notional:
+            result.rejected["below_min_notional"] += 1
             i += 1
             continue
 
@@ -238,10 +261,12 @@ def backtest_strategy(
                 if ts.hour in FUNDING_HOURS and ts.minute == 0 and b > b_entry:
                     funding_paid += remaining * base_close[b] * config.funding_rate * direction
 
+                # direction-adjusted PnL per unit at the bar's extremes: for a long
+                # the high is the favourable side, for a short it is the low
                 excursion_up = (base_high[b] - entry_price) * direction
                 excursion_dn = (base_low[b] - entry_price) * direction
-                mfe = max(mfe, excursion_up if direction > 0 else -excursion_dn)
-                mae = min(mae, excursion_dn if direction > 0 else -excursion_up)
+                mfe = max(mfe, excursion_up if direction > 0 else excursion_dn)
+                mae = min(mae, excursion_dn if direction > 0 else excursion_up)
 
                 hit_liq = base_low[b] <= liq_price if direction > 0 else base_high[b] >= liq_price
                 if hit_liq:
@@ -382,7 +407,10 @@ def backtest_strategy(
             }
         )
 
-        i = max(exit_tf_bar + 1, entry_bar + 1)
+        next_i = max(exit_tf_bar + 1, entry_bar + 1)
+        # eligible signals that fired while this trade was still running
+        result.rejected["position_open"] += int(tradable_a[i + 1 : next_i].sum())
+        i = next_i
 
     curve = pd.Series(
         [v for _, v in equity_points], index=pd.DatetimeIndex([t for t, _ in equity_points])

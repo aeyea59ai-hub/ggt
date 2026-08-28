@@ -35,8 +35,11 @@ def summarize(result: BacktestResult, initial_equity: float) -> dict:
         "strategy": result.strategy_id,
         "side": result.side,
         "timeframe": result.timeframe,
+        "raw_signals": result.raw_signals,
         "signals": result.signals,
         "trades": int(len(frame)),
+        "rejected_signals": int(sum(result.rejected.values())),
+        "rejected_by_reason": {k: int(v) for k, v in sorted(result.rejected.items()) if v},
         "blocked_by_daily_loss": result.blocked_by_daily_loss,
         "inactive_filters": sorted(result.skipped_filters),
     }
