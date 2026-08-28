@@ -1,0 +1,3808 @@
+{
+  "generated_utc": "2026-08-28T17:31:51Z",
+  "backtest_evidence": {
+    "real_market_trades": 0,
+    "status": "BACKTEST EXECUTION NOT AVAILABLE IN THIS ENVIRONMENT",
+    "detail": "Binance hosts do not resolve from this sandbox, so no real USDⓈ-M Futures history could be downloaded. Every statistical verdict is therefore INSUFFICIENT EVIDENCE by construction."
+  },
+  "cost_model": {
+    "taker_fee_per_side": 0.0005,
+    "slippage_per_side": 0.0002,
+    "round_trip_fraction": 0.0014,
+    "atr_pct_scenarios": [
+      0.15,
+      0.3,
+      0.6
+    ]
+  },
+  "selectivity_source": "synthetic SIM-BTCUSDT 5m 2026-01-01 00:00:00 -> 2026-02-28 23:55:00 (selectivity only: how often each rule is true, never profitability)",
+  "strategy_count": 20,
+  "finding_counts": {
+    "CORRELATED_CONFIRMATIONS": 12,
+    "DERIVATIVES_FILTER_OPTIONAL": 9,
+    "INERT_VETO": 2,
+    "LEVERAGE_CAP_ABOVE_10X": 12,
+    "NEAR_VACUOUS_CONDITION": 2,
+    "NEVER_FIRES_IN_SAMPLE": 1,
+    "NO_REGIME_FILTER": 4,
+    "RISK_PER_TRADE_ABOVE_1PCT": 20,
+    "THRESHOLD_ADDS_NOTHING": 5,
+    "VACUOUS_CONDITION": 2,
+    "VERY_LOW_SELECTIVITY": 3,
+    "WEAK_CONFIRMATION_BLOCK": 4
+  },
+  "verdict_counts": {
+    "KEEP WITH MINOR FIXES": 15,
+    "REBUILD": 5
+  },
+  "global_findings": [
+    {
+      "code": "SINGLE_SYMBOL_UNIVERSE",
+      "severity": "high",
+      "message": "every strategy is written for BTCUSDT only. A 100+ trade sample per strategy cannot be reached on one symbol in a short window, and a one-symbol result is one market's luck (brief sections 8, 12 and 27)."
+    },
+    {
+      "code": "NO_COOLDOWN_RULE",
+      "severity": "medium",
+      "message": "no strategy defines a cooldown or a re-entry limit, so the engine may re-enter on the bar after an exit and take the same idea repeatedly in one move."
+    },
+    {
+      "code": "TIME_STOP_UNVALIDATED",
+      "severity": "medium",
+      "message": "every strategy closes on a bar count (16-48 bars). That is a defined rule, not a hindsight exit, but it has never been compared against holding to stop/target on real data."
+    },
+    {
+      "code": "FUNDING_AND_OI_NOT_SUPPLIED",
+      "severity": "medium",
+      "message": "funding and open-interest filters are declared but no dataset in this repository carries those columns, so they have never actually been exercised."
+    }
+  ],
+  "duplicate_candidates": [
+    {
+      "a": "L03",
+      "b": "L10",
+      "feature_jaccard": 0.444,
+      "signal_jaccard": 0.179,
+      "shared_features": [
+        "adx14",
+        "close",
+        "oi_change_pct",
+        "vwap"
+      ],
+      "merge_candidate": false
+    },
+    {
+      "a": "S03",
+      "b": "S10",
+      "feature_jaccard": 0.444,
+      "signal_jaccard": 0.038,
+      "shared_features": [
+        "adx14",
+        "close",
+        "oi_change_pct",
+        "vwap"
+      ],
+      "merge_candidate": false
+    },
+    {
+      "a": "L01",
+      "b": "L04",
+      "feature_jaccard": 0.429,
+      "signal_jaccard": 0.0,
+      "shared_features": [
+        "bull_engulf",
+        "close",
+        "funding_rate_bp",
+        "hammer",
+        "is_bull_bar",
+        "rsi14"
+      ],
+      "merge_candidate": false
+    },
+    {
+      "a": "S01",
+      "b": "S04",
+      "feature_jaccard": 0.429,
+      "signal_jaccard": 0.0,
+      "shared_features": [
+        "bear_engulf",
+        "close",
+        "funding_rate_bp",
+        "is_bear_bar",
+        "rsi14",
+        "shooting_star"
+      ],
+      "merge_candidate": false
+    },
+    {
+      "a": "S04",
+      "b": "S05",
+      "feature_jaccard": 0.417,
+      "signal_jaccard": 0.016,
+      "shared_features": [
+        "bear_engulf",
+        "close",
+        "funding_rate_bp",
+        "rsi14",
+        "shooting_star"
+      ],
+      "merge_candidate": false
+    },
+    {
+      "a": "L02",
+      "b": "L07",
+      "feature_jaccard": 0.4,
+      "signal_jaccard": 0.022,
+      "shared_features": [
+        "close",
+        "ema50_htf",
+        "rsi14",
+        "vol_ratio"
+      ],
+      "merge_candidate": false
+    },
+    {
+      "a": "S02",
+      "b": "S07",
+      "feature_jaccard": 0.4,
+      "signal_jaccard": 0.034,
+      "shared_features": [
+        "close",
+        "ema50_htf",
+        "rsi14",
+        "vol_ratio"
+      ],
+      "merge_candidate": false
+    },
+    {
+      "a": "S01",
+      "b": "S05",
+      "feature_jaccard": 0.357,
+      "signal_jaccard": 0.0,
+      "shared_features": [
+        "bear_engulf",
+        "close",
+        "funding_rate_bp",
+        "rsi14",
+        "shooting_star"
+      ],
+      "merge_candidate": false
+    }
+  ],
+  "strategies": [
+    {
+      "id": "L01",
+      "name_en": "Fibonacci Golden Pocket pullback (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "fibonacci",
+      "session_hours": 21,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 6,
+        "optional": 1,
+        "confirmations": 3,
+        "vetoes": 0,
+        "total": 10,
+        "exit_rules": 1
+      },
+      "features": [
+        "bull_engulf",
+        "close",
+        "ema200",
+        "ema200_htf",
+        "fib_618",
+        "fib_dir",
+        "funding_rate_bp",
+        "hammer",
+        "is_bull_bar",
+        "rsi14",
+        "touched_golden_pocket"
+      ],
+      "families": {
+        "candle": [
+          "bull_engulf",
+          "hammer",
+          "is_bull_bar"
+        ],
+        "derivatives": [
+          "funding_rate_bp"
+        ],
+        "fibonacci": [
+          "fib_618",
+          "fib_dir",
+          "touched_golden_pocket"
+        ],
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema200",
+          "ema200_htf"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "ema200",
+        "ema200_htf"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "funding_rate_bp"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [
+        "is_bull_bar"
+      ],
+      "redundant_families": {
+        "candle": [
+          "bull_engulf",
+          "hammer",
+          "is_bull_bar"
+        ],
+        "fibonacci": [
+          "fib_618",
+          "fib_dir",
+          "touched_golden_pocket"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "fib_dir == 1",
+          "close > ema200",
+          "close > ema200_htf",
+          "touched_golden_pocket == 1",
+          "close > fib_618",
+          "rsi14 > 40"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "bull_engulf == 1",
+          "hammer == 1",
+          "is_bull_bar == 1",
+          "funding_rate_bp < 8 (optional)"
+        ],
+        "weight_each": 0.25,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 3,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "level",
+        "stop_atr_mult": null,
+        "stop_level": "fib_786",
+        "stop_buffer_atr": 0.3,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 24,
+        "max_leverage": 10.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "level stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "fib_dir == 1",
+            "hit_rate": 0.488
+          },
+          {
+            "block": "all",
+            "rule": "close > ema200",
+            "hit_rate": 0.6172
+          },
+          {
+            "block": "all",
+            "rule": "close > ema200_htf",
+            "hit_rate": 0.6686
+          },
+          {
+            "block": "all",
+            "rule": "touched_golden_pocket == 1",
+            "hit_rate": 0.3046
+          },
+          {
+            "block": "all",
+            "rule": "close > fib_618",
+            "hit_rate": 0.5281
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 > 40",
+            "hit_rate": 0.8196
+          },
+          {
+            "block": "all",
+            "rule": "funding_rate_bp < 8",
+            "hit_rate": null,
+            "missing": [
+              "funding_rate_bp"
+            ]
+          },
+          {
+            "block": "any",
+            "rule": "bull_engulf == 1",
+            "hit_rate": 0.1211
+          },
+          {
+            "block": "any",
+            "rule": "hammer == 1",
+            "hit_rate": 0.1206
+          },
+          {
+            "block": "any",
+            "rule": "is_bull_bar == 1",
+            "hit_rate": 0.5127
+          }
+        ],
+        "entry_hit_rate": 0.022775,
+        "entry_signals": 129
+      },
+      "findings": [
+        {
+          "code": "WEAK_CONFIRMATION_BLOCK",
+          "severity": "medium",
+          "message": "the confirmation block can be satisfied by is_bull_bar alone, which is true whenever the candle closed in the trade's direction"
+        },
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 candle features (bull_engulf, hammer, is_bull_bar) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 fibonacci features (fib_618, fib_dir, touched_golden_pocket) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "5 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L02",
+      "name_en": "VWAP reclaim in an uptrend (long)",
+      "side": "long",
+      "timeframe": "5min",
+      "family": "vwap",
+      "session_hours": 14,
+      "trades_weekends": false,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 1,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "atr_pct",
+        "close",
+        "ema200",
+        "ema50",
+        "ema50_htf",
+        "rsi14",
+        "vol_ratio",
+        "vwap"
+      ],
+      "families": {
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema200",
+          "ema50",
+          "ema50_htf"
+        ],
+        "volatility": [
+          "atr_pct"
+        ],
+        "volume": [
+          "vol_ratio"
+        ],
+        "vwap": [
+          "vwap"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "atr_pct",
+        "ema200",
+        "ema50",
+        "ema50_htf"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {
+        "trend": [
+          "ema200",
+          "ema50",
+          "ema50_htf"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "close crosses above vwap",
+          "ema50 > ema200",
+          "close > ema50_htf",
+          "vol_ratio >= 1.2",
+          "rsi14 > 50"
+        ],
+        "vetoes": [
+          "atr_pct > 1.2"
+        ],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.2,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.5,
+        "time_stop_bars": 36,
+        "max_leverage": 15.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.2,
+        "cost_r_at_atr_pct_0.15": 0.778,
+        "cost_r_at_atr_pct_0.3": 0.389,
+        "cost_r_at_atr_pct_0.6": 0.194
+      },
+      "selectivity": {
+        "bars": 16992,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "close crosses above vwap",
+            "hit_rate": 0.0329
+          },
+          {
+            "block": "all",
+            "rule": "ema50 > ema200",
+            "hit_rate": 0.5944
+          },
+          {
+            "block": "all",
+            "rule": "close > ema50_htf",
+            "hit_rate": 0.6159
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.2",
+            "hit_rate": 0.298
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 > 50",
+            "hit_rate": 0.5232
+          },
+          {
+            "block": "none",
+            "rule": "atr_pct > 1.2",
+            "hit_rate": 0.0
+          }
+        ],
+        "entry_hit_rate": 0.003884,
+        "entry_signals": 66
+      },
+      "findings": [
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 trend features (ema200, ema50, ema50_htf) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 15x leaves little room between the stop and the liquidation price"
+        },
+        {
+          "code": "INERT_VETO",
+          "severity": "medium",
+          "message": "the veto 'atr_pct > 1.2' was never true on the sample tape, so the protection it promises never actually engages: the threshold looks mis-scaled for this timeframe"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L03",
+      "name_en": "UTC opening-range breakout (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "breakout",
+      "session_hours": 18,
+      "trades_weekends": false,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 1,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 5,
+        "exit_rules": 1
+      },
+      "features": [
+        "adx14",
+        "close",
+        "oi_change_pct",
+        "or0_high",
+        "vol_z",
+        "vwap"
+      ],
+      "families": {
+        "derivatives": [
+          "oi_change_pct"
+        ],
+        "level": [
+          "or0_high"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "adx14"
+        ],
+        "volume": [
+          "vol_z"
+        ],
+        "vwap": [
+          "vwap"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "adx14"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "oi_change_pct"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "close crosses above or0_high",
+          "vol_z >= 1.0",
+          "adx14 >= 18",
+          "close > vwap"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "oi_change_pct > 0 (optional)"
+        ],
+        "weight_each": 1.0,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 1,
+        "threshold_is_equivalent_to_and": true
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.5,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.75,
+        "breakeven_win_rate_pct": 36.4,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 20,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "close crosses above or0_high",
+            "hit_rate": 0.0316
+          },
+          {
+            "block": "all",
+            "rule": "vol_z >= 1.0",
+            "hit_rate": 0.1524
+          },
+          {
+            "block": "all",
+            "rule": "adx14 >= 18",
+            "hit_rate": 0.7216
+          },
+          {
+            "block": "all",
+            "rule": "close > vwap",
+            "hit_rate": 0.5583
+          },
+          {
+            "block": "all",
+            "rule": "oi_change_pct > 0",
+            "hit_rate": null,
+            "missing": [
+              "oi_change_pct"
+            ]
+          }
+        ],
+        "entry_hit_rate": 0.002825,
+        "entry_signals": 16
+      },
+      "findings": [
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "THRESHOLD_ADDS_NOTHING",
+          "severity": "low",
+          "message": "with 1 weighted conditions a 75% confluence threshold means 1 of 1, i.e. a plain AND - the score cannot discriminate"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L04",
+      "name_en": "Previous-day low liquidity sweep and reclaim (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "liquidity",
+      "session_hours": 24,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 1,
+        "confirmations": 3,
+        "vetoes": 0,
+        "total": 8,
+        "exit_rules": 1
+      },
+      "features": [
+        "bull_engulf",
+        "close",
+        "funding_rate_bp",
+        "hammer",
+        "is_bull_bar",
+        "lower_wick_ratio",
+        "prev_day_low",
+        "rsi14",
+        "sweep_pdl"
+      ],
+      "families": {
+        "candle": [
+          "bull_engulf",
+          "hammer",
+          "is_bull_bar",
+          "lower_wick_ratio"
+        ],
+        "derivatives": [
+          "funding_rate_bp"
+        ],
+        "level": [
+          "prev_day_low"
+        ],
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "structure": [
+          "sweep_pdl"
+        ]
+      },
+      "regime_filter": false,
+      "regime_features": [],
+      "htf_confirmation": false,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "funding_rate_bp"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [
+        "is_bull_bar"
+      ],
+      "redundant_families": {
+        "candle": [
+          "bull_engulf",
+          "hammer",
+          "is_bull_bar",
+          "lower_wick_ratio"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "sweep_pdl == 1",
+          "close > prev_day_low",
+          "lower_wick_ratio >= 0.3",
+          "rsi14 > 25"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "hammer == 1",
+          "bull_engulf == 1",
+          "is_bull_bar == 1",
+          "funding_rate_bp < 0 (optional)"
+        ],
+        "weight_each": 0.25,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 3,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.35,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.4
+          },
+          {
+            "r": 2.0,
+            "portion": 0.6
+          }
+        ],
+        "payoff_r": 1.6,
+        "breakeven_win_rate_pct": 38.5,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 16,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "sweep_pdl == 1",
+            "hit_rate": 0.0191
+          },
+          {
+            "block": "all",
+            "rule": "close > prev_day_low",
+            "hit_rate": 0.8633
+          },
+          {
+            "block": "all",
+            "rule": "lower_wick_ratio >= 0.3",
+            "hit_rate": 0.3144
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 > 25",
+            "hit_rate": 0.9882
+          },
+          {
+            "block": "all",
+            "rule": "funding_rate_bp < 0",
+            "hit_rate": null,
+            "missing": [
+              "funding_rate_bp"
+            ]
+          },
+          {
+            "block": "any",
+            "rule": "hammer == 1",
+            "hit_rate": 0.1206
+          },
+          {
+            "block": "any",
+            "rule": "bull_engulf == 1",
+            "hit_rate": 0.1211
+          },
+          {
+            "block": "any",
+            "rule": "is_bull_bar == 1",
+            "hit_rate": 0.5127
+          }
+        ],
+        "entry_hit_rate": 0.005473,
+        "entry_signals": 31
+      },
+      "findings": [
+        {
+          "code": "NO_REGIME_FILTER",
+          "severity": "high",
+          "message": "no mandatory trend/volatility condition: the setup can fire in any regime, including straight into the trend it fades"
+        },
+        {
+          "code": "WEAK_CONFIRMATION_BLOCK",
+          "severity": "medium",
+          "message": "the confirmation block can be satisfied by is_bull_bar alone, which is true whenever the candle closed in the trade's direction"
+        },
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "4 candle features (bull_engulf, hammer, is_bull_bar, lower_wick_ratio) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        },
+        {
+          "code": "NEAR_VACUOUS_CONDITION",
+          "severity": "medium",
+          "message": "the mandatory condition 'rsi14 > 25' was true on 98.8% of sample bars: it counts towards the setup but removes almost nothing"
+        }
+      ],
+      "verdict": {
+        "structural": "REBUILD",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "7 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L05",
+      "name_en": "RSI bullish divergence at the lower Bollinger band (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "momentum-reversal",
+      "session_hours": 24,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 0,
+        "confirmations": 3,
+        "vetoes": 0,
+        "total": 7,
+        "exit_rules": 2
+      },
+      "features": [
+        "bb_lower",
+        "bull_engulf",
+        "close",
+        "hammer",
+        "low",
+        "rsi14",
+        "rsi_div_bull"
+      ],
+      "families": {
+        "candle": [
+          "bull_engulf",
+          "hammer"
+        ],
+        "momentum": [
+          "rsi14",
+          "rsi_div_bull"
+        ],
+        "price": [
+          "close",
+          "low"
+        ],
+        "volatility": [
+          "bb_lower"
+        ]
+      },
+      "regime_filter": false,
+      "regime_features": [],
+      "htf_confirmation": false,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [
+        "close > low"
+      ],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "rsi_div_bull == 1",
+          "bb_lower is within N*ATR of close 0.8",
+          "rsi14 < 48",
+          "close > low"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "hammer == 1",
+          "bull_engulf == 1",
+          "close > bb_lower"
+        ],
+        "weight_each": 0.3333,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          0.3333,
+          0.6667,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 3,
+        "threshold_is_equivalent_to_and": true
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.4,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": null,
+        "time_stop_bars": 20,
+        "max_leverage": 8.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "rsi_div_bull == 1",
+            "hit_rate": 0.0291
+          },
+          {
+            "block": "all",
+            "rule": "bb_lower is within N*ATR of close 0.8",
+            "hit_rate": 0.1817
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 < 48",
+            "hit_rate": 0.387
+          },
+          {
+            "block": "all",
+            "rule": "close > low",
+            "hit_rate": 0.8734
+          },
+          {
+            "block": "any",
+            "rule": "hammer == 1",
+            "hit_rate": 0.1206
+          },
+          {
+            "block": "any",
+            "rule": "bull_engulf == 1",
+            "hit_rate": 0.1211
+          },
+          {
+            "block": "any",
+            "rule": "close > bb_lower",
+            "hit_rate": 0.9424
+          }
+        ],
+        "entry_hit_rate": 0.002825,
+        "entry_signals": 16
+      },
+      "findings": [
+        {
+          "code": "NO_REGIME_FILTER",
+          "severity": "high",
+          "message": "no mandatory trend/volatility condition: the setup can fire in any regime, including straight into the trend it fades"
+        },
+        {
+          "code": "VACUOUS_CONDITION",
+          "severity": "low",
+          "message": "'close > low' is true by construction except when the bar closes exactly on its extreme (true on 87.3% of sample bars): it reads like a 'closed off the low/high' filter but barely filters anything, inflating the mandatory-condition count"
+        },
+        {
+          "code": "THRESHOLD_ADDS_NOTHING",
+          "severity": "low",
+          "message": "with 3 weighted conditions a 75% confluence threshold means 3 of 3, i.e. a plain AND - the score cannot discriminate"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        }
+      ],
+      "verdict": {
+        "structural": "REBUILD",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L06",
+      "name_en": "MACD zero-line cross with ADX trend confirmation (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "trend-momentum",
+      "session_hours": 16,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 6,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "adx14",
+        "close",
+        "di_minus",
+        "di_plus",
+        "ema50",
+        "macd",
+        "macd_hist",
+        "vol_ratio"
+      ],
+      "families": {
+        "momentum": [
+          "macd",
+          "macd_hist"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "adx14",
+          "di_minus",
+          "di_plus",
+          "ema50"
+        ],
+        "volume": [
+          "vol_ratio"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "adx14",
+        "di_minus",
+        "di_plus",
+        "ema50"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {
+        "trend": [
+          "adx14",
+          "di_minus",
+          "di_plus",
+          "ema50"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "macd crosses above 0",
+          "macd_hist > 0",
+          "adx14 >= 20",
+          "di_plus > di_minus",
+          "close > ema50",
+          "vol_ratio >= 1.0"
+        ],
+        "vetoes": [],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.5,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.4
+          },
+          {
+            "r": 2.5,
+            "portion": 0.6
+          }
+        ],
+        "payoff_r": 1.9,
+        "breakeven_win_rate_pct": 34.5,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 32,
+        "max_leverage": 10.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.5,
+        "cost_r_at_atr_pct_0.15": 0.622,
+        "cost_r_at_atr_pct_0.3": 0.311,
+        "cost_r_at_atr_pct_0.6": 0.156
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "macd crosses above 0",
+            "hit_rate": 0.0189
+          },
+          {
+            "block": "all",
+            "rule": "macd_hist > 0",
+            "hit_rate": 0.4982
+          },
+          {
+            "block": "all",
+            "rule": "adx14 >= 20",
+            "hit_rate": 0.6306
+          },
+          {
+            "block": "all",
+            "rule": "di_plus > di_minus",
+            "hit_rate": 0.5579
+          },
+          {
+            "block": "all",
+            "rule": "close > ema50",
+            "hit_rate": 0.5708
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.0",
+            "hit_rate": 0.4514
+          }
+        ],
+        "entry_hit_rate": 0.003001,
+        "entry_signals": 17
+      },
+      "findings": [
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "4 trend features (adx14, di_minus, di_plus, ema50) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "2 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L07",
+      "name_en": "Supertrend flip with volume expansion (long)",
+      "side": "long",
+      "timeframe": "5min",
+      "family": "trend-following",
+      "session_hours": 16,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 1,
+        "total": 5,
+        "exit_rules": 1
+      },
+      "features": [
+        "close",
+        "ema50_htf",
+        "is_weekend",
+        "rsi14",
+        "st_dir",
+        "vol_ratio"
+      ],
+      "families": {
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "time": [
+          "is_weekend"
+        ],
+        "trend": [
+          "ema50_htf",
+          "st_dir"
+        ],
+        "volume": [
+          "vol_ratio"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "ema50_htf",
+        "st_dir"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "st_dir crosses above 0",
+          "vol_ratio >= 1.3",
+          "close > ema50_htf",
+          "rsi14 > 50"
+        ],
+        "vetoes": [
+          "is_weekend == 1"
+        ],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.2,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 48,
+        "max_leverage": 15.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.2,
+        "cost_r_at_atr_pct_0.15": 0.778,
+        "cost_r_at_atr_pct_0.3": 0.389,
+        "cost_r_at_atr_pct_0.6": 0.194
+      },
+      "selectivity": {
+        "bars": 16992,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "st_dir crosses above 0",
+            "hit_rate": 0.0192
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.3",
+            "hit_rate": 0.2418
+          },
+          {
+            "block": "all",
+            "rule": "close > ema50_htf",
+            "hit_rate": 0.6159
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 > 50",
+            "hit_rate": 0.5232
+          },
+          {
+            "block": "none",
+            "rule": "is_weekend == 1",
+            "hit_rate": 0.2881
+          }
+        ],
+        "entry_hit_rate": 0.001589,
+        "entry_signals": 27
+      },
+      "findings": [
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 15x leaves little room between the stop and the liquidation price"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "2 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L08",
+      "name_en": "Bollinger/Keltner squeeze breakout (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "volatility-breakout",
+      "session_hours": 15,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 5,
+        "exit_rules": 1
+      },
+      "features": [
+        "bb_upper",
+        "bb_width_rank",
+        "close",
+        "ema21",
+        "ema9",
+        "squeeze_on",
+        "vol_z"
+      ],
+      "families": {
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema21",
+          "ema9"
+        ],
+        "volatility": [
+          "bb_upper",
+          "bb_width_rank",
+          "squeeze_on"
+        ],
+        "volume": [
+          "vol_z"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "bb_width_rank",
+        "squeeze_on"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {
+        "volatility": [
+          "bb_upper",
+          "bb_width_rank",
+          "squeeze_on"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "squeeze_on[1] == 1",
+          "close crosses above bb_upper",
+          "vol_z >= 1.0",
+          "ema9 > ema21",
+          "bb_width_rank < 0.5"
+        ],
+        "vetoes": [],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.5,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.5,
+            "portion": 0.5
+          },
+          {
+            "r": 3.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 2.25,
+        "breakeven_win_rate_pct": 30.8,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.5,
+        "time_stop_bars": 24,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.5,
+        "cost_r_at_atr_pct_0.15": 0.622,
+        "cost_r_at_atr_pct_0.3": 0.311,
+        "cost_r_at_atr_pct_0.6": 0.156
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "squeeze_on[1] == 1",
+            "hit_rate": 0.0667
+          },
+          {
+            "block": "all",
+            "rule": "close crosses above bb_upper",
+            "hit_rate": 0.0337
+          },
+          {
+            "block": "all",
+            "rule": "vol_z >= 1.0",
+            "hit_rate": 0.1524
+          },
+          {
+            "block": "all",
+            "rule": "ema9 > ema21",
+            "hit_rate": 0.5494
+          },
+          {
+            "block": "all",
+            "rule": "bb_width_rank < 0.5",
+            "hit_rate": 0.4723
+          }
+        ],
+        "entry_hit_rate": 0.000177,
+        "entry_signals": 1
+      },
+      "findings": [
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 volatility features (bb_upper, bb_width_rank, squeeze_on) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        },
+        {
+          "code": "VERY_LOW_SELECTIVITY",
+          "severity": "medium",
+          "message": "the entry rule fired on 0.018% of bars: reaching 100 trades needs a much longer history or more symbols"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L09",
+      "name_en": "Pivot S1 bounce with higher-timeframe trend (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "pivot-levels",
+      "session_hours": 21,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 1,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "close",
+        "ema50_htf",
+        "lower_wick_ratio",
+        "pivot_s1",
+        "pivot_s2",
+        "rsi14"
+      ],
+      "families": {
+        "candle": [
+          "lower_wick_ratio"
+        ],
+        "level": [
+          "pivot_s1",
+          "pivot_s2"
+        ],
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema50_htf"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "ema50_htf"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "pivot_s1 is touched by the bar",
+          "close > pivot_s1",
+          "close > ema50_htf",
+          "rsi14 between [30, 60]",
+          "lower_wick_ratio >= 0.25"
+        ],
+        "vetoes": [
+          "close < pivot_s2"
+        ],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.3,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": null,
+        "time_stop_bars": 20,
+        "max_leverage": 10.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "pivot_s1 is touched by the bar",
+            "hit_rate": 0.0335
+          },
+          {
+            "block": "all",
+            "rule": "close > pivot_s1",
+            "hit_rate": 0.901
+          },
+          {
+            "block": "all",
+            "rule": "close > ema50_htf",
+            "hit_rate": 0.6169
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 between [30, 60]",
+            "hit_rate": 0.72
+          },
+          {
+            "block": "all",
+            "rule": "lower_wick_ratio >= 0.25",
+            "hit_rate": 0.3718
+          },
+          {
+            "block": "none",
+            "rule": "close < pivot_s2",
+            "hit_rate": 0.0131
+          }
+        ],
+        "entry_hit_rate": 0.000177,
+        "entry_signals": 1
+      },
+      "findings": [
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "VERY_LOW_SELECTIVITY",
+          "severity": "medium",
+          "message": "the entry rule fired on 0.018% of bars: reaching 100 trades needs a much longer history or more symbols"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "2 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "L10",
+      "name_en": "Break of structure with Fibonacci extension targets (long)",
+      "side": "long",
+      "timeframe": "15min",
+      "family": "fibonacci",
+      "session_hours": 20,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 1,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "adx14",
+        "close",
+        "fib_dir",
+        "fib_leg_high",
+        "oi_change_pct",
+        "vol_ratio",
+        "vwap"
+      ],
+      "families": {
+        "derivatives": [
+          "oi_change_pct"
+        ],
+        "fibonacci": [
+          "fib_dir",
+          "fib_leg_high"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "adx14"
+        ],
+        "volume": [
+          "vol_ratio"
+        ],
+        "vwap": [
+          "vwap"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "adx14"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "oi_change_pct"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "fib_dir == 1",
+          "close crosses above fib_leg_high",
+          "vol_ratio >= 1.2",
+          "adx14 >= 18",
+          "close > vwap"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "oi_change_pct > 0 (optional)"
+        ],
+        "weight_each": 1.0,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 1,
+        "threshold_is_equivalent_to_and": true
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.2,
+            "portion": 0.5
+          },
+          {
+            "r": 2.5,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.85,
+        "breakeven_win_rate_pct": 35.1,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.5,
+        "time_stop_bars": 28,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "fib_dir == 1",
+            "hit_rate": 0.488
+          },
+          {
+            "block": "all",
+            "rule": "close crosses above fib_leg_high",
+            "hit_rate": 0.0461
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.2",
+            "hit_rate": 0.2528
+          },
+          {
+            "block": "all",
+            "rule": "adx14 >= 18",
+            "hit_rate": 0.7216
+          },
+          {
+            "block": "all",
+            "rule": "close > vwap",
+            "hit_rate": 0.5583
+          },
+          {
+            "block": "all",
+            "rule": "oi_change_pct > 0",
+            "hit_rate": null,
+            "missing": [
+              "oi_change_pct"
+            ]
+          }
+        ],
+        "entry_hit_rate": 0.003001,
+        "entry_signals": 17
+      },
+      "findings": [
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "THRESHOLD_ADDS_NOTHING",
+          "severity": "low",
+          "message": "with 1 weighted conditions a 75% confluence threshold means 1 of 1, i.e. a plain AND - the score cannot discriminate"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S01",
+      "name_en": "Fibonacci Golden Pocket rejection (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "fibonacci",
+      "session_hours": 21,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 6,
+        "optional": 1,
+        "confirmations": 3,
+        "vetoes": 0,
+        "total": 10,
+        "exit_rules": 1
+      },
+      "features": [
+        "bear_engulf",
+        "close",
+        "ema200",
+        "ema200_htf",
+        "fib_618",
+        "fib_dir",
+        "funding_rate_bp",
+        "is_bear_bar",
+        "rsi14",
+        "shooting_star",
+        "touched_golden_pocket"
+      ],
+      "families": {
+        "candle": [
+          "bear_engulf",
+          "is_bear_bar",
+          "shooting_star"
+        ],
+        "derivatives": [
+          "funding_rate_bp"
+        ],
+        "fibonacci": [
+          "fib_618",
+          "fib_dir",
+          "touched_golden_pocket"
+        ],
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema200",
+          "ema200_htf"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "ema200",
+        "ema200_htf"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "funding_rate_bp"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [
+        "is_bear_bar"
+      ],
+      "redundant_families": {
+        "candle": [
+          "bear_engulf",
+          "is_bear_bar",
+          "shooting_star"
+        ],
+        "fibonacci": [
+          "fib_618",
+          "fib_dir",
+          "touched_golden_pocket"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "fib_dir == -1",
+          "close < ema200",
+          "close < ema200_htf",
+          "touched_golden_pocket == 1",
+          "close < fib_618",
+          "rsi14 < 60"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "bear_engulf == 1",
+          "shooting_star == 1",
+          "is_bear_bar == 1",
+          "funding_rate_bp > 0.5 (optional)"
+        ],
+        "weight_each": 0.25,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 3,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "level",
+        "stop_atr_mult": null,
+        "stop_level": "fib_786",
+        "stop_buffer_atr": 0.3,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 24,
+        "max_leverage": 10.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "level stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "fib_dir == -1",
+            "hit_rate": 0.5004
+          },
+          {
+            "block": "all",
+            "rule": "close < ema200",
+            "hit_rate": 0.3476
+          },
+          {
+            "block": "all",
+            "rule": "close < ema200_htf",
+            "hit_rate": 0.1901
+          },
+          {
+            "block": "all",
+            "rule": "touched_golden_pocket == 1",
+            "hit_rate": 0.3046
+          },
+          {
+            "block": "all",
+            "rule": "close < fib_618",
+            "hit_rate": 0.4603
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 < 60",
+            "hit_rate": 0.7565
+          },
+          {
+            "block": "all",
+            "rule": "funding_rate_bp > 0.5",
+            "hit_rate": null,
+            "missing": [
+              "funding_rate_bp"
+            ]
+          },
+          {
+            "block": "any",
+            "rule": "bear_engulf == 1",
+            "hit_rate": 0.1255
+          },
+          {
+            "block": "any",
+            "rule": "shooting_star == 1",
+            "hit_rate": 0.137
+          },
+          {
+            "block": "any",
+            "rule": "is_bear_bar == 1",
+            "hit_rate": 0.4873
+          }
+        ],
+        "entry_hit_rate": 0.008651,
+        "entry_signals": 49
+      },
+      "findings": [
+        {
+          "code": "WEAK_CONFIRMATION_BLOCK",
+          "severity": "medium",
+          "message": "the confirmation block can be satisfied by is_bear_bar alone, which is true whenever the candle closed in the trade's direction"
+        },
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 candle features (bear_engulf, is_bear_bar, shooting_star) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 fibonacci features (fib_618, fib_dir, touched_golden_pocket) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "5 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S02",
+      "name_en": "VWAP loss and rejection in a downtrend (short)",
+      "side": "short",
+      "timeframe": "5min",
+      "family": "vwap",
+      "session_hours": 14,
+      "trades_weekends": false,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 1,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "atr_pct",
+        "close",
+        "ema200",
+        "ema50",
+        "ema50_htf",
+        "rsi14",
+        "vol_ratio",
+        "vwap"
+      ],
+      "families": {
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema200",
+          "ema50",
+          "ema50_htf"
+        ],
+        "volatility": [
+          "atr_pct"
+        ],
+        "volume": [
+          "vol_ratio"
+        ],
+        "vwap": [
+          "vwap"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "atr_pct",
+        "ema200",
+        "ema50",
+        "ema50_htf"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {
+        "trend": [
+          "ema200",
+          "ema50",
+          "ema50_htf"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "close crosses below vwap",
+          "ema50 < ema200",
+          "close < ema50_htf",
+          "vol_ratio >= 1.2",
+          "rsi14 < 50"
+        ],
+        "vetoes": [
+          "atr_pct > 1.2"
+        ],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.2,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.5,
+        "time_stop_bars": 36,
+        "max_leverage": 15.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.2,
+        "cost_r_at_atr_pct_0.15": 0.778,
+        "cost_r_at_atr_pct_0.3": 0.389,
+        "cost_r_at_atr_pct_0.6": 0.194
+      },
+      "selectivity": {
+        "bars": 16992,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "close crosses below vwap",
+            "hit_rate": 0.0329
+          },
+          {
+            "block": "all",
+            "rule": "ema50 < ema200",
+            "hit_rate": 0.3939
+          },
+          {
+            "block": "all",
+            "rule": "close < ema50_htf",
+            "hit_rate": 0.3488
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.2",
+            "hit_rate": 0.298
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 < 50",
+            "hit_rate": 0.476
+          },
+          {
+            "block": "none",
+            "rule": "atr_pct > 1.2",
+            "hit_rate": 0.0
+          }
+        ],
+        "entry_hit_rate": 0.001942,
+        "entry_signals": 33
+      },
+      "findings": [
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 trend features (ema200, ema50, ema50_htf) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 15x leaves little room between the stop and the liquidation price"
+        },
+        {
+          "code": "INERT_VETO",
+          "severity": "medium",
+          "message": "the veto 'atr_pct > 1.2' was never true on the sample tape, so the protection it promises never actually engages: the threshold looks mis-scaled for this timeframe"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S03",
+      "name_en": "UTC opening-range breakdown (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "breakout",
+      "session_hours": 18,
+      "trades_weekends": false,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 1,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 5,
+        "exit_rules": 1
+      },
+      "features": [
+        "adx14",
+        "close",
+        "oi_change_pct",
+        "or0_low",
+        "vol_z",
+        "vwap"
+      ],
+      "families": {
+        "derivatives": [
+          "oi_change_pct"
+        ],
+        "level": [
+          "or0_low"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "adx14"
+        ],
+        "volume": [
+          "vol_z"
+        ],
+        "vwap": [
+          "vwap"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "adx14"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "oi_change_pct"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "close crosses below or0_low",
+          "vol_z >= 1.0",
+          "adx14 >= 18",
+          "close < vwap"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "oi_change_pct > 0 (optional)"
+        ],
+        "weight_each": 1.0,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 1,
+        "threshold_is_equivalent_to_and": true
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.5,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.75,
+        "breakeven_win_rate_pct": 36.4,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 20,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "close crosses below or0_low",
+            "hit_rate": 0.0275
+          },
+          {
+            "block": "all",
+            "rule": "vol_z >= 1.0",
+            "hit_rate": 0.1524
+          },
+          {
+            "block": "all",
+            "rule": "adx14 >= 18",
+            "hit_rate": 0.7216
+          },
+          {
+            "block": "all",
+            "rule": "close < vwap",
+            "hit_rate": 0.4417
+          },
+          {
+            "block": "all",
+            "rule": "oi_change_pct > 0",
+            "hit_rate": null,
+            "missing": [
+              "oi_change_pct"
+            ]
+          }
+        ],
+        "entry_hit_rate": 0.002648,
+        "entry_signals": 15
+      },
+      "findings": [
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "THRESHOLD_ADDS_NOTHING",
+          "severity": "low",
+          "message": "with 1 weighted conditions a 75% confluence threshold means 1 of 1, i.e. a plain AND - the score cannot discriminate"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S04",
+      "name_en": "Previous-day high sweep and rejection - bull trap (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "liquidity",
+      "session_hours": 24,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 1,
+        "confirmations": 3,
+        "vetoes": 0,
+        "total": 8,
+        "exit_rules": 1
+      },
+      "features": [
+        "bear_engulf",
+        "close",
+        "funding_rate_bp",
+        "is_bear_bar",
+        "prev_day_high",
+        "rsi14",
+        "shooting_star",
+        "sweep_pdh",
+        "upper_wick_ratio"
+      ],
+      "families": {
+        "candle": [
+          "bear_engulf",
+          "is_bear_bar",
+          "shooting_star",
+          "upper_wick_ratio"
+        ],
+        "derivatives": [
+          "funding_rate_bp"
+        ],
+        "level": [
+          "prev_day_high"
+        ],
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "structure": [
+          "sweep_pdh"
+        ]
+      },
+      "regime_filter": false,
+      "regime_features": [],
+      "htf_confirmation": false,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "funding_rate_bp"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [
+        "is_bear_bar"
+      ],
+      "redundant_families": {
+        "candle": [
+          "bear_engulf",
+          "is_bear_bar",
+          "shooting_star",
+          "upper_wick_ratio"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "sweep_pdh == 1",
+          "close < prev_day_high",
+          "upper_wick_ratio >= 0.3",
+          "rsi14 < 75"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "shooting_star == 1",
+          "bear_engulf == 1",
+          "is_bear_bar == 1",
+          "funding_rate_bp > 1 (optional)"
+        ],
+        "weight_each": 0.25,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 3,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.35,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.4
+          },
+          {
+            "r": 2.0,
+            "portion": 0.6
+          }
+        ],
+        "payoff_r": 1.6,
+        "breakeven_win_rate_pct": 38.5,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 16,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "sweep_pdh == 1",
+            "hit_rate": 0.0233
+          },
+          {
+            "block": "all",
+            "rule": "close < prev_day_high",
+            "hit_rate": 0.7512
+          },
+          {
+            "block": "all",
+            "rule": "upper_wick_ratio >= 0.3",
+            "hit_rate": 0.3314
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 < 75",
+            "hit_rate": 0.9797
+          },
+          {
+            "block": "all",
+            "rule": "funding_rate_bp > 1",
+            "hit_rate": null,
+            "missing": [
+              "funding_rate_bp"
+            ]
+          },
+          {
+            "block": "any",
+            "rule": "shooting_star == 1",
+            "hit_rate": 0.137
+          },
+          {
+            "block": "any",
+            "rule": "bear_engulf == 1",
+            "hit_rate": 0.1255
+          },
+          {
+            "block": "any",
+            "rule": "is_bear_bar == 1",
+            "hit_rate": 0.4873
+          }
+        ],
+        "entry_hit_rate": 0.008121,
+        "entry_signals": 46
+      },
+      "findings": [
+        {
+          "code": "NO_REGIME_FILTER",
+          "severity": "high",
+          "message": "no mandatory trend/volatility condition: the setup can fire in any regime, including straight into the trend it fades"
+        },
+        {
+          "code": "WEAK_CONFIRMATION_BLOCK",
+          "severity": "medium",
+          "message": "the confirmation block can be satisfied by is_bear_bar alone, which is true whenever the candle closed in the trade's direction"
+        },
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "4 candle features (bear_engulf, is_bear_bar, shooting_star, upper_wick_ratio) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        },
+        {
+          "code": "NEAR_VACUOUS_CONDITION",
+          "severity": "medium",
+          "message": "the mandatory condition 'rsi14 < 75' was true on 98.0% of sample bars: it counts towards the setup but removes almost nothing"
+        }
+      ],
+      "verdict": {
+        "structural": "REBUILD",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "7 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S05",
+      "name_en": "RSI bearish divergence at the upper Bollinger band (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "momentum-reversal",
+      "session_hours": 24,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 1,
+        "confirmations": 3,
+        "vetoes": 0,
+        "total": 8,
+        "exit_rules": 2
+      },
+      "features": [
+        "bb_upper",
+        "bear_engulf",
+        "close",
+        "funding_rate_bp",
+        "high",
+        "rsi14",
+        "rsi_div_bear",
+        "shooting_star"
+      ],
+      "families": {
+        "candle": [
+          "bear_engulf",
+          "shooting_star"
+        ],
+        "derivatives": [
+          "funding_rate_bp"
+        ],
+        "momentum": [
+          "rsi14",
+          "rsi_div_bear"
+        ],
+        "price": [
+          "close",
+          "high"
+        ],
+        "volatility": [
+          "bb_upper"
+        ]
+      },
+      "regime_filter": false,
+      "regime_features": [],
+      "htf_confirmation": false,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "funding_rate_bp"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [
+        "close < high"
+      ],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "rsi_div_bear == 1",
+          "bb_upper is within N*ATR of close 0.8",
+          "rsi14 > 52",
+          "close < high"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "shooting_star == 1",
+          "bear_engulf == 1",
+          "close < bb_upper",
+          "funding_rate_bp > 1 (optional)"
+        ],
+        "weight_each": 0.25,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 3,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.4,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": null,
+        "time_stop_bars": 20,
+        "max_leverage": 8.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "rsi_div_bear == 1",
+            "hit_rate": 0.0334
+          },
+          {
+            "block": "all",
+            "rule": "bb_upper is within N*ATR of close 0.8",
+            "hit_rate": 0.2076
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 > 52",
+            "hit_rate": 0.4829
+          },
+          {
+            "block": "all",
+            "rule": "close < high",
+            "hit_rate": 0.857
+          },
+          {
+            "block": "all",
+            "rule": "funding_rate_bp > 1",
+            "hit_rate": null,
+            "missing": [
+              "funding_rate_bp"
+            ]
+          },
+          {
+            "block": "any",
+            "rule": "shooting_star == 1",
+            "hit_rate": 0.137
+          },
+          {
+            "block": "any",
+            "rule": "bear_engulf == 1",
+            "hit_rate": 0.1255
+          },
+          {
+            "block": "any",
+            "rule": "close < bb_upper",
+            "hit_rate": 0.9303
+          }
+        ],
+        "entry_hit_rate": 0.002825,
+        "entry_signals": 16
+      },
+      "findings": [
+        {
+          "code": "NO_REGIME_FILTER",
+          "severity": "high",
+          "message": "no mandatory trend/volatility condition: the setup can fire in any regime, including straight into the trend it fades"
+        },
+        {
+          "code": "VACUOUS_CONDITION",
+          "severity": "low",
+          "message": "'close < high' is true by construction except when the bar closes exactly on its extreme (true on 85.7% of sample bars): it reads like a 'closed off the low/high' filter but barely filters anything, inflating the mandatory-condition count"
+        },
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        }
+      ],
+      "verdict": {
+        "structural": "REBUILD",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S06",
+      "name_en": "MACD zero-line cross down with ADX confirmation (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "trend-momentum",
+      "session_hours": 16,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 6,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "adx14",
+        "close",
+        "di_minus",
+        "di_plus",
+        "ema50",
+        "macd",
+        "macd_hist",
+        "vol_ratio"
+      ],
+      "families": {
+        "momentum": [
+          "macd",
+          "macd_hist"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "adx14",
+          "di_minus",
+          "di_plus",
+          "ema50"
+        ],
+        "volume": [
+          "vol_ratio"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "adx14",
+        "di_minus",
+        "di_plus",
+        "ema50"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {
+        "trend": [
+          "adx14",
+          "di_minus",
+          "di_plus",
+          "ema50"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "macd crosses below 0",
+          "macd_hist < 0",
+          "adx14 >= 20",
+          "di_minus > di_plus",
+          "close < ema50",
+          "vol_ratio >= 1.0"
+        ],
+        "vetoes": [],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.5,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.4
+          },
+          {
+            "r": 2.5,
+            "portion": 0.6
+          }
+        ],
+        "payoff_r": 1.9,
+        "breakeven_win_rate_pct": 34.5,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 32,
+        "max_leverage": 10.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.5,
+        "cost_r_at_atr_pct_0.15": 0.622,
+        "cost_r_at_atr_pct_0.3": 0.311,
+        "cost_r_at_atr_pct_0.6": 0.156
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "macd crosses below 0",
+            "hit_rate": 0.0189
+          },
+          {
+            "block": "all",
+            "rule": "macd_hist < 0",
+            "hit_rate": 0.4959
+          },
+          {
+            "block": "all",
+            "rule": "adx14 >= 20",
+            "hit_rate": 0.6306
+          },
+          {
+            "block": "all",
+            "rule": "di_minus > di_plus",
+            "hit_rate": 0.4398
+          },
+          {
+            "block": "all",
+            "rule": "close < ema50",
+            "hit_rate": 0.4206
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.0",
+            "hit_rate": 0.4514
+          }
+        ],
+        "entry_hit_rate": 0.001589,
+        "entry_signals": 9
+      },
+      "findings": [
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "4 trend features (adx14, di_minus, di_plus, ema50) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "2 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S07",
+      "name_en": "Supertrend flip down with volume expansion (short)",
+      "side": "short",
+      "timeframe": "5min",
+      "family": "trend-following",
+      "session_hours": 16,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 4,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 1,
+        "total": 5,
+        "exit_rules": 1
+      },
+      "features": [
+        "close",
+        "ema50_htf",
+        "is_weekend",
+        "rsi14",
+        "st_dir",
+        "vol_ratio"
+      ],
+      "families": {
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "time": [
+          "is_weekend"
+        ],
+        "trend": [
+          "ema50_htf",
+          "st_dir"
+        ],
+        "volume": [
+          "vol_ratio"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "ema50_htf",
+        "st_dir"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "st_dir crosses below 0",
+          "vol_ratio >= 1.3",
+          "close < ema50_htf",
+          "rsi14 < 50"
+        ],
+        "vetoes": [
+          "is_weekend == 1"
+        ],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.2,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.0,
+        "time_stop_bars": 48,
+        "max_leverage": 15.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.2,
+        "cost_r_at_atr_pct_0.15": 0.778,
+        "cost_r_at_atr_pct_0.3": 0.389,
+        "cost_r_at_atr_pct_0.6": 0.194
+      },
+      "selectivity": {
+        "bars": 16992,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "st_dir crosses below 0",
+            "hit_rate": 0.0192
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.3",
+            "hit_rate": 0.2418
+          },
+          {
+            "block": "all",
+            "rule": "close < ema50_htf",
+            "hit_rate": 0.3488
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 < 50",
+            "hit_rate": 0.476
+          },
+          {
+            "block": "none",
+            "rule": "is_weekend == 1",
+            "hit_rate": 0.2881
+          }
+        ],
+        "entry_hit_rate": 0.001589,
+        "entry_signals": 27
+      },
+      "findings": [
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 15x leaves little room between the stop and the liquidation price"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "2 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S08",
+      "name_en": "Bollinger/Keltner squeeze breakdown (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "volatility-breakout",
+      "session_hours": 15,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 5,
+        "exit_rules": 1
+      },
+      "features": [
+        "bb_lower",
+        "bb_width_rank",
+        "close",
+        "ema21",
+        "ema9",
+        "squeeze_on",
+        "vol_z"
+      ],
+      "families": {
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema21",
+          "ema9"
+        ],
+        "volatility": [
+          "bb_lower",
+          "bb_width_rank",
+          "squeeze_on"
+        ],
+        "volume": [
+          "vol_z"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "bb_width_rank",
+        "squeeze_on"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {
+        "volatility": [
+          "bb_lower",
+          "bb_width_rank",
+          "squeeze_on"
+        ]
+      },
+      "confluence": {
+        "mandatory": [
+          "squeeze_on[1] == 1",
+          "close crosses below bb_lower",
+          "vol_z >= 1.0",
+          "ema9 < ema21",
+          "bb_width_rank < 0.5"
+        ],
+        "vetoes": [],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "atr",
+        "stop_atr_mult": 1.5,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.5,
+            "portion": 0.5
+          },
+          {
+            "r": 3.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 2.25,
+        "breakeven_win_rate_pct": 30.8,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.5,
+        "time_stop_bars": 24,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": true,
+        "stop_atr_mult": 1.5,
+        "cost_r_at_atr_pct_0.15": 0.622,
+        "cost_r_at_atr_pct_0.3": 0.311,
+        "cost_r_at_atr_pct_0.6": 0.156
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "squeeze_on[1] == 1",
+            "hit_rate": 0.0667
+          },
+          {
+            "block": "all",
+            "rule": "close crosses below bb_lower",
+            "hit_rate": 0.0282
+          },
+          {
+            "block": "all",
+            "rule": "vol_z >= 1.0",
+            "hit_rate": 0.1524
+          },
+          {
+            "block": "all",
+            "rule": "ema9 < ema21",
+            "hit_rate": 0.447
+          },
+          {
+            "block": "all",
+            "rule": "bb_width_rank < 0.5",
+            "hit_rate": 0.4723
+          }
+        ],
+        "entry_hit_rate": 0.0,
+        "entry_signals": 0
+      },
+      "findings": [
+        {
+          "code": "CORRELATED_CONFIRMATIONS",
+          "severity": "low",
+          "message": "3 volatility features (bb_lower, bb_width_rank, squeeze_on) are counted as separate evidence although they measure much the same thing"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        },
+        {
+          "code": "NEVER_FIRES_IN_SAMPLE",
+          "severity": "high",
+          "message": "the full entry rule was never true on the neutral sample tape: the conjunction may be effectively unreachable"
+        }
+      ],
+      "verdict": {
+        "structural": "REBUILD",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S09",
+      "name_en": "Pivot R1 rejection under the higher-timeframe trend (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "pivot-levels",
+      "session_hours": 21,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 0,
+        "confirmations": 0,
+        "vetoes": 1,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "close",
+        "ema50_htf",
+        "pivot_r1",
+        "pivot_r2",
+        "rsi14",
+        "upper_wick_ratio"
+      ],
+      "families": {
+        "candle": [
+          "upper_wick_ratio"
+        ],
+        "level": [
+          "pivot_r1",
+          "pivot_r2"
+        ],
+        "momentum": [
+          "rsi14"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "ema50_htf"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "ema50_htf"
+      ],
+      "htf_confirmation": true,
+      "volume_confirmation": false,
+      "derivatives_filter": {
+        "present": false,
+        "features": [],
+        "all_optional": false
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "pivot_r1 is touched by the bar",
+          "close < pivot_r1",
+          "close < ema50_htf",
+          "rsi14 between [40, 70]",
+          "upper_wick_ratio >= 0.25"
+        ],
+        "vetoes": [
+          "close > pivot_r2"
+        ],
+        "weighted": [],
+        "weight_each": null,
+        "threshold": 0.75,
+        "achievable_scores": [],
+        "conditions_needed_at_threshold": 0,
+        "threshold_is_equivalent_to_and": false
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.3,
+        "targets": [
+          {
+            "r": 1.0,
+            "portion": 0.5
+          },
+          {
+            "r": 2.0,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.5,
+        "breakeven_win_rate_pct": 40.0,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": null,
+        "time_stop_bars": 20,
+        "max_leverage": 10.0,
+        "risk_pct": 2.0
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "pivot_r1 is touched by the bar",
+            "hit_rate": 0.0463
+          },
+          {
+            "block": "all",
+            "rule": "close < pivot_r1",
+            "hit_rate": 0.8346
+          },
+          {
+            "block": "all",
+            "rule": "close < ema50_htf",
+            "hit_rate": 0.3478
+          },
+          {
+            "block": "all",
+            "rule": "rsi14 between [40, 70]",
+            "hit_rate": 0.7604
+          },
+          {
+            "block": "all",
+            "rule": "upper_wick_ratio >= 0.25",
+            "hit_rate": 0.3904
+          },
+          {
+            "block": "none",
+            "rule": "close > pivot_r2",
+            "hit_rate": 0.0417
+          }
+        ],
+        "entry_hit_rate": 0.000353,
+        "entry_signals": 2
+      },
+      "findings": [
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.0% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "VERY_LOW_SELECTIVITY",
+          "severity": "medium",
+          "message": "the entry rule fired on 0.035% of bars: reaching 100 trades needs a much longer history or more symbols"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "2 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    },
+    {
+      "id": "S10",
+      "name_en": "Break of structure with Fibonacci extension targets (short)",
+      "side": "short",
+      "timeframe": "15min",
+      "family": "fibonacci",
+      "session_hours": 20,
+      "trades_weekends": true,
+      "conditions": {
+        "mandatory": 5,
+        "optional": 1,
+        "confirmations": 0,
+        "vetoes": 0,
+        "total": 6,
+        "exit_rules": 1
+      },
+      "features": [
+        "adx14",
+        "close",
+        "fib_dir",
+        "fib_leg_low",
+        "oi_change_pct",
+        "vol_ratio",
+        "vwap"
+      ],
+      "families": {
+        "derivatives": [
+          "oi_change_pct"
+        ],
+        "fibonacci": [
+          "fib_dir",
+          "fib_leg_low"
+        ],
+        "price": [
+          "close"
+        ],
+        "trend": [
+          "adx14"
+        ],
+        "volume": [
+          "vol_ratio"
+        ],
+        "vwap": [
+          "vwap"
+        ]
+      },
+      "regime_filter": true,
+      "regime_features": [
+        "adx14"
+      ],
+      "htf_confirmation": false,
+      "volume_confirmation": true,
+      "derivatives_filter": {
+        "present": true,
+        "features": [
+          "oi_change_pct"
+        ],
+        "all_optional": true
+      },
+      "vacuous_conditions": [],
+      "weak_confirmation": [],
+      "redundant_families": {},
+      "confluence": {
+        "mandatory": [
+          "fib_dir == -1",
+          "close crosses below fib_leg_low",
+          "vol_ratio >= 1.2",
+          "adx14 >= 18",
+          "close < vwap"
+        ],
+        "vetoes": [],
+        "weighted": [
+          "oi_change_pct > 0 (optional)"
+        ],
+        "weight_each": 1.0,
+        "threshold": 0.75,
+        "achievable_scores": [
+          0.0,
+          1.0
+        ],
+        "conditions_needed_at_threshold": 1,
+        "threshold_is_equivalent_to_and": true
+      },
+      "risk": {
+        "stop_type": "swing",
+        "stop_atr_mult": null,
+        "stop_level": null,
+        "stop_buffer_atr": 0.25,
+        "targets": [
+          {
+            "r": 1.2,
+            "portion": 0.5
+          },
+          {
+            "r": 2.5,
+            "portion": 0.5
+          }
+        ],
+        "payoff_r": 1.85,
+        "breakeven_win_rate_pct": 35.1,
+        "breakeven_at_r": 1.0,
+        "trail_atr_mult": 2.5,
+        "time_stop_bars": 28,
+        "max_leverage": 12.0,
+        "risk_pct": 2.5
+      },
+      "cost_hurdle": {
+        "known": false,
+        "reason": "swing stop: distance is data dependent"
+      },
+      "selectivity": {
+        "bars": 5664,
+        "conditions": [
+          {
+            "block": "all",
+            "rule": "fib_dir == -1",
+            "hit_rate": 0.5004
+          },
+          {
+            "block": "all",
+            "rule": "close crosses below fib_leg_low",
+            "hit_rate": 0.0411
+          },
+          {
+            "block": "all",
+            "rule": "vol_ratio >= 1.2",
+            "hit_rate": 0.2528
+          },
+          {
+            "block": "all",
+            "rule": "adx14 >= 18",
+            "hit_rate": 0.7216
+          },
+          {
+            "block": "all",
+            "rule": "close < vwap",
+            "hit_rate": 0.4417
+          },
+          {
+            "block": "all",
+            "rule": "oi_change_pct > 0",
+            "hit_rate": null,
+            "missing": [
+              "oi_change_pct"
+            ]
+          }
+        ],
+        "entry_hit_rate": 0.002119,
+        "entry_signals": 12
+      },
+      "findings": [
+        {
+          "code": "DERIVATIVES_FILTER_OPTIONAL",
+          "severity": "medium",
+          "message": "the funding / open-interest filter is optional, so it silently disappears on datasets without those columns - the tested rule set is then not the documented one"
+        },
+        {
+          "code": "THRESHOLD_ADDS_NOTHING",
+          "severity": "low",
+          "message": "with 1 weighted conditions a 75% confluence threshold means 1 of 1, i.e. a plain AND - the score cannot discriminate"
+        },
+        {
+          "code": "RISK_PER_TRADE_ABOVE_1PCT",
+          "severity": "medium",
+          "message": "2.5% of equity per trade before any edge has been demonstrated on real data"
+        },
+        {
+          "code": "LEVERAGE_CAP_ABOVE_10X",
+          "severity": "medium",
+          "message": "leverage cap 12x leaves little room between the stop and the liquidation price"
+        }
+      ],
+      "verdict": {
+        "structural": "KEEP WITH MINOR FIXES",
+        "statistical": "INSUFFICIENT EVIDENCE",
+        "reason": "4 structural finding(s); no real-market trades exist yet, so profitability is undecided"
+      }
+    }
+  ]
+}

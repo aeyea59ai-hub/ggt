@@ -156,6 +156,60 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_audit(args: argparse.Namespace) -> int:
+    import json
+
+    from .audit import audit_all, condition_selectivity, entry_signals, render_markdown
+    from .runner import build_feature_cache, normalise_timeframe
+
+    specs = load_all(args.strategies)
+    dataset = load_dataset(
+        csv=args.csv, source=args.source, symbol=args.symbol, interval=args.interval,
+        start=args.start, end=args.end, market=args.market, seed=args.seed,
+    )
+    cache = build_feature_cache(dataset.frame, [s.timeframe for s in specs])
+    selectivity = {
+        spec.id: condition_selectivity(spec, cache[normalise_timeframe(spec.timeframe)])
+        for spec in specs
+    }
+    signals = {
+        spec.id: entry_signals(spec, cache[normalise_timeframe(spec.timeframe)]) for spec in specs
+    }
+    source = (
+        f"{dataset.provenance.get('source')} {dataset.provenance.get('symbol')} "
+        f"{dataset.provenance.get('interval')} "
+        f"{dataset.provenance.get('start')} -> {dataset.provenance.get('end')}"
+        " (selectivity only: how often each rule is true, never profitability)"
+    )
+    report = audit_all(
+        specs,
+        round_trip_fraction=2 * (args.fee + args.slippage),
+        selectivity=selectivity,
+        selectivity_source=source,
+        signals=signals,
+    )
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "strategy_audit.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False), "utf-8"
+    )
+    (out / "strategy_audit.md").write_text(render_markdown(report), "utf-8")
+
+    print(report["backtest_evidence"]["status"])
+    print(f"\n{report['strategy_count']} strategies audited\n")
+    print(f"{'strategy':10}{'findings':>9}  structural verdict")
+    for block in report["strategies"]:
+        print(f"{block['id']:10}{len(block['findings']):>9}  {block['verdict']['structural']}")
+    print("\nfinding counts:")
+    for code, count in report["finding_counts"].items():
+        print(f"  {code:32} {count}")
+    print("\nwritten:")
+    print(f"  json  {out / 'strategy_audit.json'}")
+    print(f"  md    {out / 'strategy_audit.md'}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="btcscalp", description="BTC intraday strategy backtester"
@@ -197,6 +251,16 @@ def build_parser() -> argparse.ArgumentParser:
     backtest.add_argument("--out", default="reports/august-2026")
     backtest.add_argument("--label", default="august-2026")
     backtest.set_defaults(func=cmd_backtest)
+
+    audit = sub.add_parser(
+        "audit", help="audit every strategy spec (structure, risk, cost, selectivity)"
+    )
+    _add_data_args(audit)
+    audit.add_argument("--strategies", default="strategies")
+    audit.add_argument("--fee", type=float, default=0.0005)
+    audit.add_argument("--slippage", type=float, default=0.0002)
+    audit.add_argument("--out", default="reports/audit")
+    audit.set_defaults(func=cmd_audit, start="2026-01-01", end="2026-03-01")
 
     return parser
 
